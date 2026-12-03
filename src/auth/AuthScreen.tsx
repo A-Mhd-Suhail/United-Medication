@@ -58,7 +58,7 @@ export default function AuthScreen({ s, onBack }: { s: Session; onBack: () => vo
             </div>
             <h2 className="font-display text-[32px] font-light leading-tight text-heading">{isRegistering ? c.register : c.signIn}</h2>
             <p className="mb-6 mt-1.5 border-b border-line pb-5 text-[13px] text-muted">
-              {isRegistering ? 'Create your account to continue.' : isAdmin ? 'Enter the official government administrator password to proceed.' : 'Login to continue to your health portal'}
+              {isRegistering ? 'Create your account to continue.' : isAdmin ? 'Sign in with the official government administrator account.' : 'Login to continue to your health portal'}
             </p>
 
             {authError && (
@@ -67,16 +67,16 @@ export default function AuthScreen({ s, onBack }: { s: Session; onBack: () => vo
 
             {!isRegistering ? (
               <form onSubmit={s.handleLogin} className="space-y-4">
-                {!isAdmin && (
+                {(
                   <div>
                     <label htmlFor="auth-email" className="field-label">Email address</label>
                     <input id="auth-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" placeholder="Enter your email address" />
                   </div>
                 )}
                 <div>
-                  <label htmlFor="auth-pw" className="field-label">{isAdmin ? 'Administrator Password' : 'Password'}</label>
+                  <label htmlFor="auth-pw" className="field-label">Password</label>
                   <div className="relative">
-                    <input id="auth-pw" type={showPw ? 'text' : 'password'} required autoComplete={isAdmin ? 'off' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} className="field pr-12" placeholder={isAdmin ? 'Enter administrator password' : 'Enter your password'} autoFocus={isAdmin} />
+                    <input id="auth-pw" type={showPw ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field pr-12" placeholder="Enter your password" />
                     <button type="button" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? 'Hide password' : 'Show password'} className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:text-heading">
                       {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>

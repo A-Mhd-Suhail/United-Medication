@@ -7,10 +7,6 @@
    ============================================================ */
 
 import { useSyncExternalStore } from 'react';
-import { EXTRA_I18N } from './i18n.extra.ts';
-import { UI1 } from './i18n.ui1.ts';
-import { UI2 } from './i18n.ui2.ts';
-import { UI3, UI_PATTERNS } from './i18n.ui3.ts';
 
 export const LANGS: [string, string][] = [
   ['en', 'English'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'],
@@ -63,27 +59,41 @@ export const curLang = () => CUR_LANG;
 
 
 
-/* Extra strings (landing, auth, portal chrome) live in their own module so
- * this file stays a pure dictionary + engine. */
-Object.keys(EXTRA_I18N).forEach((k) => { I18N[k] = { ...(I18N[k] || {}), ...EXTRA_I18N[k] }; });
+/* The large phrase tables are only needed once a non-English language is chosen, so English
+ * visitors never download them. They load on demand, merge into I18N, and the page re-translates. */
+type PatternRule = { re: RegExp; slots: number; out: Record<string, string> };
+let PATTERNS: PatternRule[] = [];
+let tablesState: 'idle' | 'loading' | 'ready' = 'idle';
 
-/* Phrase tables (English text -> [Tamil, Telugu]). Existing entries win, so nothing already translated changes. */
-for (const table of [UI1, UI2, UI3]) {
-  for (const [en, [ta, te]] of Object.entries(table)) {
-    I18N.en[en] ??= en;
-    I18N.ta[en] ??= ta;
-    I18N.te[en] ??= te;
-  }
+function ensureTables(): Promise<void> {
+  if (tablesState !== 'idle') return Promise.resolve();
+  tablesState = 'loading';
+  return Promise.all([
+    import('./i18n.extra.ts'), import('./i18n.ui1.ts'), import('./i18n.ui2.ts'), import('./i18n.ui3.ts'),
+  ]).then(([{ EXTRA_I18N }, { UI1 }, { UI2 }, { UI3, UI_PATTERNS }]) => {
+    Object.keys(EXTRA_I18N).forEach((k) => { I18N[k] = { ...(I18N[k] || {}), ...EXTRA_I18N[k] }; });
+    /* Phrase tables (English text -> [Tamil, Telugu]). Existing entries win, so nothing already translated changes. */
+    for (const table of [UI1, UI2, UI3]) {
+      for (const [en, [ta, te]] of Object.entries(table)) {
+        I18N.en[en] ??= en;
+        I18N.ta[en] ??= ta;
+        I18N.te[en] ??= te;
+      }
+    }
+    /* Phrases with variable parts ("{0} booked {1} at {2}") are matched with a regular expression and
+     * the captured values are copied into the translated template. */
+    PATTERNS = UI_PATTERNS.map(([en, ta, te]) => {
+      // "{0}" matches any text; "{#0}" matches digits only (so "· {#0} days" never swallows free text).
+      const pieces = en.split(/(\{#?\d+\})/);
+      const source = pieces.map((p) => (/^\{#\d+\}$/.test(p) ? '(\\d+)' : /^\{\d+\}$/.test(p) ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
+      return { re: new RegExp('^' + source + '$', 'su'), slots: (en.match(/\{#?\d+\}/g) || []).length, out: { ta, te } as Record<string, string> };
+    }).sort((a, b) => b.slots - a.slots); // most specific templates first
+    BY_EN = null; BY_EN_LOWER = null;
+    tablesState = 'ready';
+    if (CUR_LANG !== 'en') { translateTree(document.body); langVersion++; langListeners.forEach((l) => l()); }
+  }).catch(() => { tablesState = 'idle'; /* offline: English stays on screen, retried on next language change */ });
 }
 
-/* Phrases with variable parts ("{0} booked {1} at {2}") are matched with a regular expression and
- * the captured values are copied into the translated template. */
-const PATTERNS = UI_PATTERNS.map(([en, ta, te]) => {
-  // "{0}" matches any text; "{#0}" matches digits only (so "· {#0} days" never swallows free text).
-  const pieces = en.split(/(\{#?\d+\})/);
-  const source = pieces.map((p) => (/^\{#\d+\}$/.test(p) ? '(\\d+)' : /^\{\d+\}$/.test(p) ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
-  return { re: new RegExp('^' + source + '$', 'su'), slots: (en.match(/\{#?\d+\}/g) || []).length, out: { ta, te } as Record<string, string> };
-}).sort((a, b) => b.slots - a.slots); // most specific templates first
 function translatePattern(src: string): string | null {
   const lang = CUR_LANG;
   if (lang !== 'ta' && lang !== 'te') return null;
@@ -240,6 +250,7 @@ const applyTitle = () => { document.title = TITLES[CUR_LANG] || TITLES.en; };
 export function setLanguage(v: string) {
   if (!I18N[v]) v = 'en';
   CUR_LANG = v;
+  if (v !== 'en') void ensureTables();
   applyTitle();
   try { localStorage.setItem('mhd_lang', v); } catch { /* storage may be blocked */ }
   document.documentElement.lang = v;
@@ -277,5 +288,5 @@ export function startI18N() {
     }
     if (!frame) frame = requestAnimationFrame(flush);
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] });
-  if (CUR_LANG !== 'en') translateTree(document.body);
+  if (CUR_LANG !== 'en') { void ensureTables(); translateTree(document.body); }
 }

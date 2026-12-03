@@ -9,12 +9,10 @@ import type { Role } from '../lib/types';
 
 export type PortalType = Role;
 
-// NOTE: the administrator credential is checked in the browser. This is the
-// pre-existing prototype design; production needs a server-side check
-// (e.g. a Cloud Function that mints an admin custom token).
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || '9100';
+// The government administrator signs in with their own Firebase account (typed by a person).
+// No password or secret for it lives in this code: Firestore rules recognise the admin by this
+// e-mail address, which is an identifier, not a credential.
 const ADMIN_EMAIL = 'admin.official@mhdhospital.in';
-const ADMIN_SECRET = import.meta.env.VITE_ADMIN_SECRET || 'GovAdmin#9100!MHD';
 
 /* ---------- Demo accounts (identical to the original app) ---------- */
 const DEMO_PASS = 'demo123';
@@ -102,22 +100,17 @@ export function useSession() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, signOut, doc, setDoc, getDoc } = await fb();
+    const { auth, db, signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, signOut, doc, setDoc, getDoc } = await fb();
     setAuthError('');
     if (!portal) return;
 
     if (portal === 'admin') {
-      if (!password) { setAuthError('Please enter the Government Admin password.'); return; }
-      if (password !== ADMIN_PASSWORD) { setAuthError('Invalid Government Admin password. Access denied.'); return; }
+      if (!email || !password) { setAuthError('Please enter the administrator e-mail and password.'); return; }
+      if (email.trim().toLowerCase() !== ADMIN_EMAIL) { setAuthError('Invalid administrator credentials. Access denied.'); return; }
       setAuthLoading(true);
       try {
         await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-        try {
-          await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_SECRET);
-        } catch {
-          // First use: provision the official administrator account
-          await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_SECRET);
-        }
+        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
         const uid = auth.currentUser?.uid;
         if (!uid) throw new Error('Administrator sign-in failed. Please try again.');
         await setDoc(doc(db, 'users', uid), {
@@ -126,7 +119,8 @@ export function useSession() {
         }, { merge: true });
         setLoggedIn('admin');
       } catch (err) {
-        setAuthError(errMsg(err)); // no fallback: a failed sign-in never opens the admin portal
+        try { await signOut(auth); } catch { /* nothing to sign out */ }
+        setAuthError(errMsg(err)); // a failed sign-in never opens the admin portal
       } finally {
         setAuthLoading(false);
       }

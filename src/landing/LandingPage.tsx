@@ -7,7 +7,6 @@ import {
 import Modal from '../components/Modal';
 import { Wordmark } from '../components/Logo';
 import MegaMenu, { goTo } from './MegaMenu';
-import HeroArt from './HeroArt';
 import { PORTALS, type InfoKey } from './portals';
 import type { PortalType } from '../auth/session';
 
@@ -151,29 +150,26 @@ export default function LandingPage({ onLogin, onSignup, onDemo, onAdmin, authLo
     <div id="top" className="bg-paper text-ink">
       <MegaMenu onLogin={openPortal} onInfo={setInfo} />
 
-      {/* 1 — Hero: pale silk artwork, one centred statement, and the five portals along the bottom */}
-      <header className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#DCEAF2]">
-        <HeroArt />
-        {/* Sky fades into obsidian where the portal cards sit */}
-        <div className="absolute inset-x-0 bottom-0 top-[52%] bg-[linear-gradient(to_bottom,transparent_0%,rgba(11,11,12,0.8)_26%,#0B0B0C_42%)] lg:top-[58%]" aria-hidden />
+      {/* 1 — Hero: the artwork carries the background, nav band and the five portal slots */}
+      <header className="relative isolate overflow-hidden bg-[#0A101A] max-lg:flex max-lg:min-h-[100svh] max-lg:flex-col lg:aspect-[1312/816]">
+        <img src="./img/hero.webp" srcSet="./img/hero-820.webp 820w, ./img/hero.webp 1312w" sizes="100vw" width={1312} height={816}
+          alt="" fetchPriority="high" decoding="async" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top" />
+        <div className="absolute inset-x-0 bottom-0 top-[56%] bg-[linear-gradient(to_bottom,transparent,#0A101A_20%)] lg:hidden" aria-hidden />
 
-        <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-10 pt-[104px] text-center sm:px-8">
+        <div className="relative flex flex-col items-center px-5 pt-[132px] text-center max-lg:flex-1 max-lg:justify-center max-lg:pb-6 sm:px-8 lg:absolute lg:inset-x-0 lg:top-[19%] lg:pt-0">
           <h1 className="rise font-display text-balance text-[clamp(2.1rem,4.1vw,3.9rem)] font-normal leading-[1.05] tracking-[-0.03em] text-heading" style={{ '--i': 0 } as CSSProperties}>
             Healthcare Without Boundaries
           </h1>
           <p className="rise mt-4 text-[clamp(1rem,1.5vw,1.3rem)] font-medium text-heading/90" style={{ '--i': 1 } as CSSProperties}>One Network. Complete health journey.</p>
         </div>
 
-        <div id="network" className="on-dark relative px-4 pb-14 pt-24 sm:px-8 md:pt-28">
-          <ul className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+        <div id="network" className="on-dark relative px-4 pb-10 sm:px-8 lg:absolute lg:inset-x-[11.7%] lg:top-[68.3%] lg:h-[9.2%] lg:p-0">
+          <ul className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 sm:grid-cols-3 lg:h-full lg:max-w-none lg:grid-cols-5 lg:gap-[1.15%]">
             {PORTALS.map(({ role: r, title }, i) => (
               <li key={r} className={i === 4 ? 'col-span-2 sm:col-span-1' : ''}>
-                <button onClick={() => openPortal(r)} className="group flex h-full w-full flex-col justify-between gap-3.5 rounded-[10px] border border-gold/45 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-3 text-left backdrop-blur-sm hover:border-champagne hover:from-white/[0.12] sm:p-3.5">
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="font-display text-[clamp(1.05rem,1.5vw,1.45rem)] font-normal leading-[1.15] text-white">{r === 'admin' ? 'Government Administrators' : `${title}s`}</span>
-                    <span className="tnum shrink-0 pt-1 text-[12px] text-champagne/75">{String(i + 1).padStart(2, '0')}</span>
-                  </span>
-                  <span className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-md border border-gold/60 px-2.5 py-[7px] text-[10.5px] font-semibold uppercase tracking-[0.1em] text-champagne sm:px-3 sm:text-[11px] sm:tracking-[0.16em] group-hover:bg-champagne group-hover:text-black">
+                <button onClick={() => openPortal(r)} className="group flex h-full w-full flex-col justify-center gap-2 rounded-[10px] border border-gold/45 bg-white/[0.04] p-3 text-left hover:border-champagne hover:bg-white/[0.1] lg:items-center lg:border-transparent lg:bg-transparent lg:hover:border-champagne/70 lg:hover:bg-white/[0.07] lg:gap-[0.35vw] lg:p-1 lg:text-center">
+                  <span className="font-display text-[clamp(1.05rem,4vw,1.3rem)] font-normal leading-[1.15] text-white lg:text-[clamp(10px,1.12vw,17px)]">{r === 'admin' ? 'Government Administrators' : `${title}s`}</span>
+                  <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.12em] text-champagne group-hover:text-white lg:text-[clamp(7px,0.72vw,11px)]">
                     Enter portal <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
                 </button>
