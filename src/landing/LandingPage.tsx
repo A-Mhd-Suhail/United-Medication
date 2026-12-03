@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { QRCodeSVG } from 'qrcode.react';
 import {
   ArrowLeft, ArrowRight, Bell, CalendarClock, CreditCard, FileText, Info, Languages, Lock, Mail, Pill, Search,
-  ShieldCheck, Siren, Stethoscope, Activity, ListChecks,
+  ShieldCheck, Siren, Stethoscope, Activity, ListChecks, Users, HeartPulse,
 } from 'lucide-react';
 import Modal from '../components/Modal';
 import { Wordmark } from '../components/Logo';
@@ -150,32 +150,70 @@ export default function LandingPage({ onLogin, onSignup, onDemo, onAdmin, authLo
     <div id="top" className="bg-paper text-ink">
       <MegaMenu onLogin={openPortal} onInfo={setInfo} />
 
-      {/* 1 — Hero: the artwork carries the background, nav band and the five portal slots */}
-      <header className="relative isolate overflow-hidden bg-[#0A101A] max-lg:flex max-lg:min-h-[100svh] max-lg:flex-col lg:aspect-[1312/816]">
-        <img src="./img/hero.webp" srcSet="./img/hero-820.webp 820w, ./img/hero.webp 1312w" sizes="100vw" width={1312} height={816}
-          alt="" fetchPriority="high" decoding="async" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top" />
-        <div className="absolute inset-x-0 bottom-0 top-[56%] bg-[linear-gradient(to_bottom,transparent,#0A101A_20%)] lg:hidden" aria-hidden />
+      {/* 1 — Hero: photo plate, headline, three promises and the five portals on a navy wave */}
+      <header className="relative isolate overflow-hidden bg-[#EEF4FA] max-lg:flex max-lg:flex-col lg:aspect-[1672/941]">
+        {/* Photo plate: full width on desktop, a banner under the text on small screens */}
+        <img src="./img/hero.webp" srcSet="./img/hero-820.webp 900w, ./img/hero.webp 1672w" sizes="100vw" width={1672} height={624}
+          alt="A smiling doctor in a white coat with a young patient holding a teddy bear" fetchPriority="high" decoding="async"
+          className="pointer-events-none relative z-0 order-2 mt-6 aspect-[1672/624] w-full object-cover object-[90%_top] max-lg:aspect-auto max-lg:h-[270px] lg:absolute lg:inset-x-0 lg:top-0 lg:mt-0 lg:h-auto" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] hidden h-[8%] bg-gradient-to-b from-[#EEF4FA]/90 to-transparent lg:block" aria-hidden />
 
-        <div className="relative flex flex-col items-center px-5 pt-[132px] text-center max-lg:flex-1 max-lg:justify-center max-lg:pb-6 sm:px-8 lg:absolute lg:inset-x-0 lg:top-[19%] lg:pt-0">
-          <h1 className="rise font-display text-balance text-[clamp(2.1rem,4.1vw,3.9rem)] font-normal leading-[1.05] tracking-[-0.03em] text-heading" style={{ '--i': 0 } as CSSProperties}>
-            Healthcare Without Boundaries
+        <div className="relative z-[2] order-1 px-5 pt-[104px] sm:px-8 lg:absolute lg:left-[5.8%] lg:top-[17.2%] lg:max-w-[47%] lg:p-0">
+          <p className="rise flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0F2A52] lg:text-[clamp(10px,0.82vw,14px)]" style={{ '--i': 0 } as CSSProperties}>
+            <Activity className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden /> Better care. Brighter tomorrow
+          </p>
+          <h1 className="rise font-display mt-3 text-[clamp(2.5rem,9vw,4rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#0B1F44] lg:mt-[1.1vw] lg:text-[clamp(2.4rem,4.9vw,5.4rem)]" style={{ '--i': 1 } as CSSProperties}>
+            <span className="block">Healthcare Without</span>
+            <span className="block text-[#C49A3C]">Boundaries.</span>
           </h1>
-          <p className="rise mt-4 text-[clamp(1rem,1.5vw,1.3rem)] font-medium text-heading/90" style={{ '--i': 1 } as CSSProperties}>One Network. Complete health journey.</p>
+          <p className="rise mt-4 text-[clamp(1.05rem,4.4vw,1.35rem)] font-medium text-[#0B1F44] lg:mt-[1.5vw] lg:text-[clamp(1rem,1.7vw,1.9rem)]" style={{ '--i': 2 } as CSSProperties}>One Network. Complete health journey.</p>
+          <ul className="rise mt-5 flex flex-wrap gap-2.5 lg:mt-[2vw] lg:gap-[1vw]" style={{ '--i': 3 } as CSSProperties}>
+            {[[ShieldCheck, 'Trusted Care'], [Users, 'Connected Network'], [HeartPulse, 'Better Health']].map(([I, label]) => {
+              const Icon = I as typeof ShieldCheck;
+              return (
+                <li key={label as string} className="flex items-center gap-2.5 rounded-full bg-white/70 px-4 py-2.5 text-[13px] font-medium leading-tight text-[#0B1F44] shadow-[0_2px_14px_rgba(15,42,82,0.08)] backdrop-blur-sm lg:gap-[0.6vw] lg:px-[1.1vw] lg:py-[0.7vw] lg:text-[clamp(10px,0.95vw,15px)]">
+                  <Icon className="h-5 w-5 shrink-0 text-[#1F4F9C] lg:h-[1.5vw] lg:w-[1.5vw] lg:min-h-4 lg:min-w-4" strokeWidth={1.7} aria-hidden />
+                  <span className="max-w-[9ch]">{label as string}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        <div id="network" className="on-dark relative px-4 pb-10 sm:px-8 lg:absolute lg:inset-x-[11.7%] lg:top-[68.3%] lg:h-[9.2%] lg:p-0">
-          <ul className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 sm:grid-cols-3 lg:h-full lg:max-w-none lg:grid-cols-5 lg:gap-[1.15%]">
-            {PORTALS.map(({ role: r, title }, i) => (
-              <li key={r} className={i === 4 ? 'col-span-2 sm:col-span-1' : ''}>
-                <button onClick={() => openPortal(r)} className="group flex h-full w-full flex-col justify-center gap-2 rounded-[10px] border border-gold/45 bg-white/[0.04] p-3 text-left hover:border-champagne hover:bg-white/[0.1] lg:items-center lg:border-transparent lg:bg-transparent lg:hover:border-champagne/70 lg:hover:bg-white/[0.07] lg:gap-[0.35vw] lg:p-1 lg:text-center">
-                  <span className="font-display text-[clamp(1.05rem,4vw,1.3rem)] font-normal leading-[1.15] text-white lg:text-[clamp(10px,1.12vw,17px)]">{r === 'admin' ? 'Government Administrators' : `${title}s`}</span>
-                  <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.12em] text-champagne group-hover:text-white lg:text-[clamp(7px,0.72vw,11px)]">
-                    Enter portal <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        {/* Navy wave with gold edges, behind the portal cards */}
+        <div className="relative z-[1] order-3 -mt-10 bg-[#0B2350] lg:absolute lg:inset-x-0 lg:bottom-0 lg:top-[62%] lg:mt-0 lg:bg-transparent">
+          <svg className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block" viewBox="0 0 1672 358" preserveAspectRatio="none" aria-hidden focusable="false">
+            <defs>
+              <linearGradient id="hw-navy" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#14336B" /><stop offset="0.55" stopColor="#0B2350" /><stop offset="1" stopColor="#0A1E45" />
+              </linearGradient>
+              <linearGradient id="hw-gold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#E7CF8E" /><stop offset="0.5" stopColor="#B88A2F" stopOpacity="0.9" /><stop offset="1" stopColor="#E7CF8E" />
+              </linearGradient>
+            </defs>
+            <path d="M0 40 C 60 12 130 -2 210 0 L 1672 0 L 1672 60 L 1672 358 L 0 358 Z" fill="url(#hw-navy)" />
+            <path d="M0 224 C 250 252 600 322 820 330 C 1100 340 1400 250 1672 238 L 1672 358 L 0 358 Z" fill="#EEF4FA" />
+            <path d="M0 214 C 250 240 600 312 820 322 C 1100 332 1420 244 1672 214" fill="none" stroke="url(#hw-gold)" strokeWidth="3" />
+            <path d="M0 232 C 260 258 610 330 830 338 C 1110 348 1420 262 1672 236" fill="none" stroke="url(#hw-gold)" strokeWidth="1.2" strokeOpacity="0.7" />
+          </svg>
+          <div id="network" className="on-dark relative px-4 pb-10 pt-8 sm:px-8 lg:absolute lg:inset-x-[6.5%] lg:top-[0.3%] lg:h-[50%] lg:p-0">
+            <ul className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 sm:grid-cols-3 lg:h-full lg:max-w-none lg:grid-cols-5 lg:gap-0">
+              {PORTALS.map(({ role: r, title, icon: Icon }, i) => (
+                <li key={r} className={i === 4 ? 'col-span-2 sm:col-span-1' : ''}>
+                  <button onClick={() => openPortal(r)} className="group flex h-full w-full flex-col items-center justify-center gap-2.5 rounded-[14px] border border-white/10 bg-white/[0.06] p-4 text-center backdrop-blur-md hover:bg-white/[0.12] lg:gap-[0.9vw] lg:rounded-none lg:border-y-0 lg:border-x lg:first:rounded-l-[1.6vw] lg:last:rounded-r-[1.6vw]">
+                    <Icon className="h-8 w-8 text-champagne lg:h-[3vw] lg:w-[3vw]" strokeWidth={1.5} aria-hidden />
+                    <span className="text-[15px] font-semibold leading-tight text-white lg:text-[clamp(11px,1.2vw,19px)]">{r === 'admin' ? 'Government Administrators' : `${title}s`}</span>
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.1em] text-champagne group-hover:text-white lg:text-[clamp(8px,0.95vw,14px)]">
+                      Enter portal <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="pointer-events-none absolute bottom-[17%] left-1/2 hidden -translate-x-1/2 items-center gap-[1.4vw] text-[#8FB0DC]/80 lg:flex" aria-hidden>
+            <span className="h-px w-[8vw] bg-current opacity-50" /><HeartPulse className="h-[3vw] w-[3vw]" strokeWidth={1.2} /><span className="h-px w-[8vw] bg-current opacity-50" />
+          </div>
         </div>
       </header>
 
