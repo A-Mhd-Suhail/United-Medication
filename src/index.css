@@ -76,8 +76,8 @@
   --c-info-bg: #EAF1F7;
   --c-info-bd: #BFD3E3;
 
-  --font-display-stack: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-body-stack: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display-stack: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Sans Tamil', 'Noto Sans Telugu', serif;
+  --font-body-stack: 'Manrope', 'Noto Sans Tamil', 'Noto Sans Telugu', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 

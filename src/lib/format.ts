@@ -1,12 +1,18 @@
 /* MHD Hospital — shared formatting / domain helpers.
  * Ported verbatim in behaviour from the original js/app.js. */
 
-export const todayStr = (): string => new Date().toISOString().slice(0, 10);
+import { curLang } from './i18n';
+
+/** BCP-47 locale for the selected interface language (dates, times and numbers follow it). */
+export const locale = (): string => `${curLang()}-IN`;
+
+/** Today as YYYY-MM-DD in India time (the device's time zone must not shift the date). */
+export const todayStr = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
 export const fmtD = (d?: string | number | null): string => {
   if (!d) return '—';
   try {
-    return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    return new Date(d).toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' });
   } catch {
     return String(d);
   }
@@ -15,7 +21,7 @@ export const fmtD = (d?: string | number | null): string => {
 export const fmtDT = (x?: number | null): string => {
   if (!x) return '—';
   try {
-    return new Date(x).toLocaleString('en-IN', {
+    return new Date(x).toLocaleString(locale(), {
       day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
     });
   } catch {
@@ -43,7 +49,7 @@ export const ageOf = (dob?: string): number => {
 export const rupees = (n: number | string | undefined | null): string => {
   const v = Number(n ?? 0);
   if (isNaN(v)) return '₹0';
-  return '₹' + v.toLocaleString('en-IN');
+  return '₹' + v.toLocaleString(locale());
 };
 
 export function timeToMin(t: string): number {

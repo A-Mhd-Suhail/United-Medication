@@ -7,7 +7,10 @@
    ============================================================ */
 
 import { useSyncExternalStore } from 'react';
-import { EXTRA_I18N } from './i18n.extra';
+import { EXTRA_I18N } from './i18n.extra.ts';
+import { UI1 } from './i18n.ui1.ts';
+import { UI2 } from './i18n.ui2.ts';
+import { UI3, UI_PATTERNS } from './i18n.ui3.ts';
 
 export const LANGS: [string, string][] = [
   ['en', 'English'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'],
@@ -64,6 +67,34 @@ export const curLang = () => CUR_LANG;
  * this file stays a pure dictionary + engine. */
 Object.keys(EXTRA_I18N).forEach((k) => { I18N[k] = { ...(I18N[k] || {}), ...EXTRA_I18N[k] }; });
 
+/* Phrase tables (English text -> [Tamil, Telugu]). Existing entries win, so nothing already translated changes. */
+for (const table of [UI1, UI2, UI3]) {
+  for (const [en, [ta, te]] of Object.entries(table)) {
+    I18N.en[en] ??= en;
+    I18N.ta[en] ??= ta;
+    I18N.te[en] ??= te;
+  }
+}
+
+/* Phrases with variable parts ("{0} booked {1} at {2}") are matched with a regular expression and
+ * the captured values are copied into the translated template. */
+const PATTERNS = UI_PATTERNS.map(([en, ta, te]) => {
+  // "{0}" matches any text; "{#0}" matches digits only (so "· {#0} days" never swallows free text).
+  const pieces = en.split(/(\{#?\d+\})/);
+  const source = pieces.map((p) => (/^\{#\d+\}$/.test(p) ? '(\\d+)' : /^\{\d+\}$/.test(p) ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
+  return { re: new RegExp('^' + source + '$', 'su'), slots: (en.match(/\{#?\d+\}/g) || []).length, out: { ta, te } as Record<string, string> };
+}).sort((a, b) => b.slots - a.slots); // most specific templates first
+function translatePattern(src: string): string | null {
+  const lang = CUR_LANG;
+  if (lang !== 'ta' && lang !== 'te') return null;
+  const text = src.replace(/\s+/g, ' ').trim();
+  for (const p of PATTERNS) {
+    const m = p.re.exec(text);
+    if (m) return p.out[lang].replace(/\{(\d+)\}/g, (_, i) => m[Number(i) + 1] ?? '');
+  }
+  return null;
+}
+
 /** Translate a dictionary key — or an exact English phrase — into the current language. */
 export const t = (k: string): string =>
   (I18N[CUR_LANG] && I18N[CUR_LANG][k]) || I18N.en[k] || (I18N_BY_EN_LOOKUP(k)) || k;
@@ -78,6 +109,13 @@ function byEn(): Record<string, string> {
     if (v && !BY_EN[v]) BY_EN[v] = key;
   }
   return BY_EN;
+}
+let BY_EN_LOWER: Record<string, string> | null = null;
+function byEnLower(): Record<string, string> {
+  if (BY_EN_LOWER) return BY_EN_LOWER;
+  BY_EN_LOWER = {};
+  for (const key of Object.keys(I18N.en)) { const v = (I18N.en[key] || '').toLowerCase(); if (v && !BY_EN_LOWER[v]) BY_EN_LOWER[v] = key; }
+  return BY_EN_LOWER;
 }
 function I18N_BY_EN_LOOKUP(phrase: string): string | undefined {
   const key = byEn()[phrase];
@@ -114,13 +152,24 @@ function split(text: string) {
   return core ? { lead, core, trail } : null;
 }
 
+/** "Dr. Rao · In-person Visit" → translate each part that is a known phrase, keep names and dates as they are. */
+function translateSegments(src: string): string | null {
+  const m = src.match(/ [·—|] /);
+  if (!m) return null;
+  const sep = m[0];
+  const parts = src.split(sep);
+  let any = false;
+  const out = parts.map((seg) => { const r = translateString(seg); if (r != null) any = true; return r ?? seg; });
+  return any ? out.join(sep) : null;
+}
+
 function translateString(src: string): string | null {
   const map = byEn();
   const parts = split(src);
   if (!parts) return null;
-  const coreKey = map[parts.core];
-  const key = coreKey || map[src.trim()];
-  if (!key) return null;
+  const coreKey = map[parts.core] || byEnLower()[parts.core.toLowerCase()];
+  const key = coreKey || map[src.trim()] || byEnLower()[src.trim().toLowerCase()];
+  if (!key) return translatePattern(src) ?? translateSegments(src);
   const out = t(key);
   return coreKey ? parts.lead + out + parts.trail : out;
 }
@@ -129,8 +178,10 @@ const textState = new WeakMap<Text, { src: string; out: string }>();
 function translateText(node: Text) {
   const rec = textState.get(node);
   const src = rec && node.data === rec.out ? rec.src : node.data; // React rewrote it → new source
-  const out = translateString(src);
-  if (out == null) { textState.delete(node); return; }
+  const translated = translateString(src);
+  if (translated == null) { textState.delete(node); return; }
+  // Keep the original leading/trailing spaces ("Healthcare Without " + <span>) so words never fuse together.
+  const out = (src.match(/^\s*/)?.[0] ?? '') + translated + (src.match(/\s*$/)?.[0] ?? '');
   textState.set(node, { src, out });
   if (node.data !== out) node.data = out;
 }
@@ -179,9 +230,17 @@ export const LANG_EVENT = 'mhd-lang';
 let langVersion = 0;
 const langListeners = new Set<() => void>();
 
+const TITLES: Record<string, string> = {
+  en: 'United Medication — Internationally Digitalised HealthCare Network',
+  ta: 'யுனைடெட் மெடிகேஷன் — சர்வதேச டிஜிட்டல் சுகாதார வலையமைப்பு',
+  te: 'యునైటెడ్ మెడికేషన్ — అంతర్జాతీయ డిజిటల్ ఆరోగ్య నెట్‌వర్క్',
+};
+const applyTitle = () => { document.title = TITLES[CUR_LANG] || TITLES.en; };
+
 export function setLanguage(v: string) {
   if (!I18N[v]) v = 'en';
   CUR_LANG = v;
+  applyTitle();
   try { localStorage.setItem('mhd_lang', v); } catch { /* storage may be blocked */ }
   document.documentElement.lang = v;
   translateTree(document.body);
@@ -202,6 +261,7 @@ export function useLang(): string {
 /* One batched observer translates only what React adds or changes. */
 export function startI18N() {
   document.documentElement.lang = CUR_LANG;
+  applyTitle();
   const pending = new Set<Node>();
   let frame = 0;
   const flush = () => {
@@ -212,10 +272,10 @@ export function startI18N() {
   new MutationObserver((records) => {
     if (CUR_LANG === 'en') return; // English is the source language
     for (const r of records) {
-      if (r.type === 'characterData') pending.add(r.target);
+      if (r.type === 'characterData' || r.type === 'attributes') pending.add(r.target);
       else r.addedNodes.forEach((n) => pending.add(n));
     }
     if (!frame) frame = requestAnimationFrame(flush);
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] });
   if (CUR_LANG !== 'en') translateTree(document.body);
 }

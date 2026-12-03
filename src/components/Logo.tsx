@@ -9,7 +9,14 @@ export function Logo({ className = 'h-9 w-9', plain = false }: { className?: str
   );
 }
 
-const NETWORK = 'Internationally Digitalised HealthCare Network';
+import { useLang } from '../lib/i18n';
+
+const NETWORK: Record<string, string> = {
+  en: 'Internationally Digitalised HealthCare Network',
+  ta: 'சர்வதேச டிஜிட்டல் சுகாதார வலையமைப்பு',
+  te: 'అంతర్జాతీయ డిజిటల్ ఆరోగ్య నెట్‌వర్క్',
+};
+const BRAND: Record<string, string> = { en: 'United Medication', ta: 'யுனைடெட் மெடிகேஷன்', te: 'యునైటెడ్ మెడికేషన్' };
 
 /**
  * Logo and name. Without `sub` the network line sits on ONE line beneath the logo, flush with the logo's
@@ -17,15 +24,17 @@ const NETWORK = 'Internationally Digitalised HealthCare Network';
  */
 export function Wordmark({ tone = 'dark', sub, className = '' }: { tone?: 'dark' | 'light'; sub?: string; className?: string }) {
   const main = tone === 'dark' ? 'text-white' : 'text-heading';
-  const accent = tone === 'dark' ? 'text-champagne' : 'text-gold-ink';
+  const accent = tone === 'dark' ? 'text-champagne' : 'text-ink/75';
+  const lang = useLang();
+  const brand = BRAND[lang] || BRAND.en;
   if (sub === undefined) {
     return (
       <span className={`flex min-w-0 flex-col items-start gap-1.5 ${className}`} data-no-i18n>
         <span className="flex items-center gap-3">
           <Logo className="h-9 w-9 shrink-0" />
-          <span className={`font-display whitespace-nowrap text-[17px] font-medium leading-none tracking-[0.01em] ${main}`}>United Medication</span>
+          <span className={`font-display whitespace-nowrap text-[17px] font-medium leading-none tracking-[0.01em] ${main}`}>{brand}</span>
         </span>
-        <span className={`whitespace-nowrap text-[7px] font-extrabold uppercase leading-none tracking-[0.07em] min-[430px]:text-[8.5px] min-[430px]:tracking-[0.12em] ${accent}`}>{NETWORK}</span>
+        <span className={`whitespace-nowrap text-[7px] font-extrabold uppercase leading-none tracking-[0.07em] min-[430px]:text-[8.5px] min-[430px]:tracking-[0.12em] ${accent}`}>{NETWORK[lang] || NETWORK.en}</span>
       </span>
     );
   }
@@ -33,7 +42,7 @@ export function Wordmark({ tone = 'dark', sub, className = '' }: { tone?: 'dark'
     <span className={`flex min-w-0 items-center gap-3 ${className}`} data-no-i18n>
       <Logo className="h-9 w-9 shrink-0" />
       <span className="min-w-0 leading-none">
-        <span className={`font-display block truncate text-[17px] font-medium tracking-[0.01em] ${main}`}>United Medication</span>
+        <span className={`font-display block truncate text-[17px] font-medium tracking-[0.01em] ${main}`}>{brand}</span>
         <span className={`mt-1.5 block truncate text-[9.5px] font-extrabold uppercase tracking-[0.2em] ${accent}`}>{sub}</span>
       </span>
     </span>

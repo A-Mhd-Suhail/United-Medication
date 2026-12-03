@@ -2,7 +2,7 @@
   "name": "mhd-hospital-app",
   "private": true,
   "version": "1.0.0",
-  "description": "MHD Hospital — My Health Defense Hospital 24×7. React + TypeScript portal (patient / doctor / hospital admin).",
+  "description": "MHD Hospital \u2014 My Health Defense Hospital 24\u00d77. React + TypeScript portal (patient / doctor / hospital admin).",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "check": "npm run lint && npm run build",
-    "i18n:missing": "node scripts/i18n-missing.mjs"
+    "i18n:missing": "node scripts/i18n-missing.mjs",
+    "test": "node --test scripts/voice-parse.test.mjs",
+    "i18n:check": "node scripts/i18n-coverage.mjs"
   },
   "license": "MIT",
   "dependencies": {

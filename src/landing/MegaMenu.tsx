@@ -20,9 +20,9 @@ export function goTo(id: string, role?: PortalType) {
 
 type Menu = 'platform' | 'solutions' | 'about' | 'login' | null;
 
-const panel = 'pop-in absolute top-[calc(100%+6px)] z-10 rounded-lg border border-white/10 bg-charcoal p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.75)]';
+const panel = 'on-dark pop-in absolute top-[calc(100%+6px)] z-10 rounded-lg border border-white/10 bg-charcoal p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.75)]';
 const row = 'group flex w-full items-center gap-3.5 rounded-md p-3 text-left hover:bg-white/[0.05] focus-visible:bg-white/[0.05]';
-const trigger = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-[13.5px] font-semibold text-white/75 hover:text-white';
+const trigger = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-[13.5px] font-semibold text-ink/80 hover:text-heading';
 
 /** Minimal navigation: Home, Platform, Solutions, About, Login. Dropdowns open on hover and click. */
 export default function MegaMenu({ onLogin, onInfo }: Props) {
@@ -65,7 +65,7 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
   const Drop = ({ id, label, align = 'left', width, children }: { id: Exclude<Menu, null>; label: string; align?: 'left' | 'right'; width: string; children: React.ReactNode }) => (
     <li className="relative" onMouseEnter={() => hoverOpen(id)} onMouseLeave={hoverClose}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) hoverClose(); }}>
-      <button onClick={() => setMenu((v) => (v === id ? null : id))} aria-expanded={menu === id} aria-haspopup="true" aria-controls={`menu-${id}`} className={`${trigger} ${menu === id ? '!text-white' : ''}`}>
+      <button onClick={() => setMenu((v) => (v === id ? null : id))} aria-expanded={menu === id} aria-haspopup="true" aria-controls={`menu-${id}`} className={`${trigger} ${menu === id ? '!text-heading' : ''}`}>
         {label}<ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${menu === id ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {menu === id && <div id={`menu-${id}`} className={`${panel} ${align === 'right' ? 'right-0' : 'left-0'} ${width}`} style={{ transformOrigin: align === 'right' ? 'top right' : 'top left' }}>{children}</div>}
@@ -73,9 +73,9 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
   );
 
   return (
-    <header ref={wrap} className={`on-dark fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${open ? 'border-white/10 bg-black/90 backdrop-blur-xl' : 'border-transparent bg-gradient-to-b from-black/60 to-transparent'}`}>
+    <header ref={wrap} className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${solid || drawer ? 'border-line bg-white/90 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}>
       <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8" aria-label="Main">
-        <a href="#top" onClick={(e) => { e.preventDefault(); jump('top'); }} aria-label="United Medication home" className="shrink-0"><Wordmark tone="dark" /></a>
+        <a href="#top" onClick={(e) => { e.preventDefault(); jump('top'); }} aria-label="United Medication home" className="shrink-0"><Wordmark tone="light" /></a>
 
         <ul className="hidden items-center lg:flex">
           <li><a href="#top" onClick={(e) => { e.preventDefault(); jump('top'); }} className={trigger}>Home</a></li>
@@ -105,9 +105,9 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
 
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 lg:flex">
-            <LangSelect tone="dark" className="!h-9 !w-[88px] !px-1.5 !text-[11.5px]" />
+            <LangSelect bare className="!h-9 !w-[92px] !px-1.5 !text-[12.5px]" />
             <div className="relative" onMouseEnter={() => hoverOpen('login')} onMouseLeave={hoverClose} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) hoverClose(); }}>
-              <button onClick={() => setMenu((v) => (v === 'login' ? null : 'login'))} aria-expanded={menu === 'login'} aria-haspopup="true" className={`${trigger} ${menu === 'login' ? '!text-white' : ''}`}>Login</button>
+              <button onClick={() => setMenu((v) => (v === 'login' ? null : 'login'))} aria-expanded={menu === 'login'} aria-haspopup="true" className={`${trigger} ${menu === 'login' ? '!text-heading' : ''}`}>Login</button>
               {menu === 'login' && (
                 <div className={`${panel} right-0 w-[280px]`} style={{ transformOrigin: 'top right' }}>
                   <p className="eyebrow px-3 pb-1 pt-2">Sign in as</p>
@@ -121,14 +121,14 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
               )}
             </div>
           </div>
-          <button onClick={() => setDrawer((v) => !v)} aria-expanded={drawer} aria-controls="mobile-nav" aria-label={drawer ? 'Close menu' : 'Open menu'} className="flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white lg:hidden">
+          <button onClick={() => setDrawer((v) => !v)} aria-expanded={drawer} aria-controls="mobile-nav" aria-label={drawer ? 'Close menu' : 'Open menu'} className="flex h-10 w-10 items-center justify-center rounded-md border border-ghost text-heading lg:hidden">
             {drawer ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </nav>
 
       {drawer && (
-        <div id="mobile-nav" className="max-h-[calc(100svh-72px)] overflow-y-auto border-t border-white/10 bg-black px-5 pb-8 pt-2 lg:hidden">
+        <div id="mobile-nav" className="on-dark max-h-[calc(100svh-72px)] overflow-y-auto border-t border-white/10 bg-black px-5 pb-8 pt-2 lg:hidden">
           <button onClick={() => jump('top')} className="flex min-h-[50px] w-full items-center border-b border-white/[0.07] text-left text-[16px] font-semibold text-white">Home</button>
           {groups.map(([id, label, items]) => (
             <div key={id} className="border-b border-white/[0.07]">

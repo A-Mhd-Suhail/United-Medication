@@ -133,9 +133,19 @@ One identity, no theme switching: black and charcoal frame the product (navigati
 - Every portal renders inside `src/components/PortalShell.tsx`; add a nav item in the role's dashboard file, not a new layout.
 - Motion respects `prefers-reduced-motion`.
 
+## Voice appointment booking
+
+`Book Appointment` on the patient dashboard opens `src/components/VoiceBooking.tsx`: hospital → doctor → date and time → type → reason → review, by voice (English `en-IN`, Tamil `ta-IN`, Telugu `te-IN`), typing or tapping.
+
+- Speech in: browser `SpeechRecognition` with an explicit language (`src/lib/speech.ts`); the level meter is read from the live microphone.
+- Speech out: `speechSynthesis`, only when the device has a voice for that language.
+- Understanding dates, times, appointment types, yes/no and cross-script name matching: `src/lib/voiceParse.ts` (`npm test`).
+- Doctors come from the live directory filtered by hospital; free times come from the existing `slots` locks; booking uses the same slot transaction as the Appointments page and is released if the appointment write fails.
+- The doctor-facing `reason` is always English. Tamil/Telugu reasons are translated **on the device** with Chrome's Translator API when available; otherwise the patient types or confirms the English text. Nothing is sent to an outside translation service. The original words are stored in `reasonOriginal` with `reasonLang`.
+
 ## Languages
 
-Ten languages switch instantly with no reload. UI text is plain English in JSX; `src/lib/i18n.ts` matches each rendered phrase against the dictionaries (`i18n.ts` and `i18n.extra.ts`) and remembers the English original, so switching back is lossless. To translate a phrase, add its exact English text to every language in `src/lib/i18n.extra.ts`. Untranslated phrases fall back to English; `npm run i18n:missing` lists them (about 390 at the time of writing, mostly portal tab content and long landing paragraphs). Mark text that must never be translated with `data-no-i18n`.
+Ten languages switch instantly with no reload. English, Tamil and Telugu are complete across all five portals (`src/lib/i18n.ui1-3.ts`; `npm run i18n:check`); the other seven fall back to English for phrases added after their dictionaries were written. UI text is plain English in JSX; `src/lib/i18n.ts` matches each rendered phrase against the dictionaries (`i18n.ts` and `i18n.extra.ts`) and remembers the English original, so switching back is lossless. To translate a phrase, add its exact English text to every language in `src/lib/i18n.extra.ts`. Untranslated phrases fall back to English; `npm run i18n:missing` lists them (about 390 at the time of writing, mostly portal tab content and long landing paragraphs). Mark text that must never be translated with `data-no-i18n`.
 
 ## Security
 

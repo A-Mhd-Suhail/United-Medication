@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { t } from '../lib/i18n';
 
 /** Horizontal bar list built from real counts. Pure CSS: no chart library, accessible as a list. */
 export function BarList({ title, sub, data, empty = 'No data yet.', tone = 'dark' }: {
@@ -39,7 +40,7 @@ export function Composition({ title, parts }: { title: string; parts: { label: s
       <h3 className="eyebrow !text-muted">{title}</h3>
       {total === 0 ? <p className="py-8 text-center text-[13px] text-muted">No data yet.</p> : (
         <>
-          <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-app" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(', ')}>
+          <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-app" role="img" aria-label={parts.map((p) => `${t(p.label)} ${p.value}`).join(', ')}>
             {parts.filter((p) => p.value).map((p) => <div key={p.label} className={p.cls} style={{ width: `${(p.value / total) * 100}%` }} />)}
           </div>
           <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">

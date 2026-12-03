@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
-  ArrowDown, ArrowLeft, ArrowRight, Bell, CalendarClock, CreditCard, FileText, Info, Languages, Lock, Mail, Pill, Search,
+  ArrowLeft, ArrowRight, Bell, CalendarClock, CreditCard, FileText, Info, Languages, Lock, Mail, Pill, Search,
   ShieldCheck, Siren, Stethoscope, Activity, ListChecks,
 } from 'lucide-react';
 import Modal from '../components/Modal';
 import { Wordmark } from '../components/Logo';
 import MegaMenu, { goTo } from './MegaMenu';
+import HeroArt from './HeroArt';
 import { PORTALS, type InfoKey } from './portals';
 import type { PortalType } from '../auth/session';
 
@@ -150,65 +151,37 @@ export default function LandingPage({ onLogin, onSignup, onDemo, onAdmin, authLo
     <div id="top" className="bg-paper text-ink">
       <MegaMenu onLogin={openPortal} onInfo={setInfo} />
 
-      {/* 1 — Cinematic hero: a grand hospital reception, one centred statement, one action */}
-      <header className="on-dark relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-black pt-[72px] text-white">
-        <img src="./img/hospital-lobby.webp" srcSet="./img/hospital-lobby-1280.webp 1280w, ./img/hospital-lobby.webp 2000w" sizes="100vw" alt="United Medication hospital lobby at sunset, with a marble reception desk, glass walls and a glowing oval ceiling"
-          width={2000} height={1125} fetchPriority="high" decoding="async"
-          className="absolute inset-0 -z-30 h-full w-full object-cover object-[50%_42%]" />
-        {/* Overlay: even base so the architecture stays legible, a soft pool behind the type, nav and floor fades, warm champagne ambience */}
-        <div className="absolute inset-0 -z-20 bg-black/20" aria-hidden />
-        <div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_70%_56%_at_50%_44%,rgba(11,11,12,0.66),transparent_78%)]" aria-hidden />
-        <div className="absolute inset-x-0 top-0 -z-20 h-40 bg-gradient-to-b from-black/80 to-transparent" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 -z-20 h-1/4 bg-gradient-to-t from-black via-black/50 to-transparent" aria-hidden />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_40%_at_50%_0%,rgba(216,193,139,0.16),transparent_70%)]" aria-hidden />
+      {/* 1 — Hero: pale silk artwork, one centred statement, and the five portals along the bottom */}
+      <header className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#DCEAF2]">
+        <HeroArt />
+        {/* Sky fades into obsidian where the portal cards sit */}
+        <div className="absolute inset-x-0 bottom-0 top-[52%] bg-[linear-gradient(to_bottom,transparent_0%,rgba(11,11,12,0.8)_26%,#0B0B0C_42%)] lg:top-[58%]" aria-hidden />
 
-        <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pb-24 pt-6 text-center sm:px-8">
-          <p className="rise flex items-center justify-center gap-4 text-[11.5px] font-semibold uppercase leading-relaxed tracking-[0.2em] text-champagne [text-shadow:0_1px_16px_rgba(0,0,0,0.7)] sm:text-[13.5px] sm:tracking-[0.32em]" style={{ '--i': 0 } as CSSProperties}>
-            <span className="hidden h-px w-10 bg-champagne/60 sm:block" aria-hidden />
-            <span className="max-w-[32ch] sm:max-w-none">INTERNATIONALLY DIGITALISED HEALTHCARE NETWORK</span>
-            <span className="hidden h-px w-10 bg-champagne/60 sm:block" aria-hidden />
-          </p>
-          <h1 className="rise font-display mt-7 text-balance text-[clamp(2.5rem,5.4vw,5.4rem)] font-light leading-[1.04] tracking-[-0.025em] text-white [text-shadow:0_2px_30px_rgba(0,0,0,0.45)]" style={{ '--i': 1 } as CSSProperties}>
-            Healthcare Without <span className="text-champagne">Boundaries.</span>
+        <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-10 pt-[104px] text-center sm:px-8">
+          <h1 className="rise font-display text-balance text-[clamp(2.1rem,4.1vw,3.9rem)] font-normal leading-[1.05] tracking-[-0.03em] text-heading" style={{ '--i': 0 } as CSSProperties}>
+            Healthcare Without Boundaries
           </h1>
-          <p className="rise mt-6 text-[16px] tracking-[0.02em] text-white/75 sm:text-[19px]" style={{ '--i': 2 } as CSSProperties}>One network. Every health journey.</p>
+          <p className="rise mt-4 text-[clamp(1rem,1.5vw,1.3rem)] font-medium text-heading/90" style={{ '--i': 1 } as CSSProperties}>One Network. Complete health journey.</p>
         </div>
 
-        {/* Scroll cue: a single curved pill anchored to the bottom of the hero */}
-        <button onClick={() => goTo('network')} aria-label="Scroll to explore"
-          className="rise group absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full border border-champagne/45 bg-black/35 py-2.5 pl-6 pr-2.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne backdrop-blur-md sm:text-[11.5px] sm:tracking-[0.28em] hover:border-champagne hover:bg-black/55 hover:text-white sm:bottom-10"
-          style={{ '--i': 4 } as CSSProperties}>
-          Scroll to explore
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-champagne/50 text-champagne transition-colors group-hover:border-champagne group-hover:bg-champagne group-hover:text-black">
-            <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden />
-          </span>
-        </button>
-      </header>
-
-      {/* 1b — The five participants: a quiet horizontal index into the portals */}
-      <section id="network" className="on-dark bg-black text-white">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div className="gold-rule" aria-hidden />
-          <ul className="grid divide-y divide-white/10 md:grid-cols-5 md:divide-x md:divide-y-0">
-            {PORTALS.map(({ role: r, icon: I, title, text }, i) => (
-              <li key={r}>
-                <button onClick={() => openPortal(r)} className="group relative flex h-full w-full flex-col gap-5 px-1 py-8 text-left md:px-7 md:py-12 md:first:pl-0 md:last:pr-0">
-                  <span className="flex items-center justify-between">
-                    <span className="font-display text-[13px] font-light text-champagne/80 tnum">{String(i + 1).padStart(2, '0')}</span>
-                    <I className="h-[18px] w-[18px] text-white/40 transition-colors group-hover:text-champagne" strokeWidth={1.4} aria-hidden />
+        <div id="network" className="on-dark relative px-4 pb-14 pt-24 sm:px-8 md:pt-28">
+          <ul className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            {PORTALS.map(({ role: r, title }, i) => (
+              <li key={r} className={i === 4 ? 'col-span-2 sm:col-span-1' : ''}>
+                <button onClick={() => openPortal(r)} className="group flex h-full w-full flex-col justify-between gap-3.5 rounded-[10px] border border-gold/45 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-3 text-left backdrop-blur-sm hover:border-champagne hover:from-white/[0.12] sm:p-3.5">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="font-display text-[clamp(1.05rem,1.5vw,1.45rem)] font-normal leading-[1.15] text-white">{r === 'admin' ? 'Government Administrators' : `${title}s`}</span>
+                    <span className="tnum shrink-0 pt-1 text-[12px] text-champagne/75">{String(i + 1).padStart(2, '0')}</span>
                   </span>
-                  <span className="font-display text-[26px] font-light leading-tight text-white">{r === 'admin' ? 'Government Administrators' : `${title}s`}</span>
-                  <span className="text-[13.5px] leading-relaxed text-white/55">{text}</span>
-                  <span className="mt-auto inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-champagne">
-                    Enter portal <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                  <span className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-md border border-gold/60 px-2.5 py-[7px] text-[10.5px] font-semibold uppercase tracking-[0.1em] text-champagne sm:px-3 sm:text-[11px] sm:tracking-[0.16em] group-hover:bg-champagne group-hover:text-black">
+                    Enter portal <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
-                  <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-500 group-hover:scale-x-100 md:inset-x-7 md:first:inset-x-0" aria-hidden />
                 </button>
               </li>
             ))}
           </ul>
         </div>
-      </section>
+      </header>
 
       {/* 2 — Ecosystem */}
       <Section id="about">

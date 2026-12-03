@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 /* Dialog shell */
 export default function Modal({
@@ -24,7 +25,7 @@ export default function Modal({
 
   const maxWidthClass = small ? 'max-w-[480px]' : wide ? 'max-w-[840px]' : 'max-w-[620px]';
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -50,6 +51,5 @@ export default function Modal({
         {footer && <div className="p-4 border-t border-line bg-stripe flex justify-end gap-3 shrink-0">{footer}</div>}
       </div>
     </div>
-  );
+  , document.body);
 }
-
