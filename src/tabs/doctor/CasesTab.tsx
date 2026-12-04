@@ -5,6 +5,7 @@ import { db } from '../../firebase';
 import type { MhdUser, CaseDoc, Medicine, ReportDoc, VitalsDoc, Consent } from '../../lib/types';
 import { fmtD, fmtDT, todayStr, rupees } from '../../lib/format';
 import { logAccess, notify } from '../../lib/fs';
+import { parseTimes, fmtTime } from '../../lib/doses';
 import MicButton from '../../components/MicButton';
 import Modal from '../../components/Modal';
 import { toast } from '../../components/Toaster';
@@ -12,7 +13,8 @@ import { PageHeader, Loading, EmptyState, StatusChip, inputCls, labelCls, Filter
 
 interface PRow { id: string; name?: string; dob?: string; gender?: string; bloodGroup?: string; allergies?: string; conditions?: string; surgeries?: string; accidents?: string }
 
-const emptyRx = { name: '', dose: '', days: '', inst: '' };
+const emptyRx = { name: '', dose: '', days: '', inst: '', times: '' };
+const QUICK_TIMES: [string, string][] = [['Morning', '08:00'], ['Afternoon', '14:00'], ['Night', '20:00']];
 
 export default function CasesTab({ doctorData }: { doctorData: MhdUser }) {
   const [tab, setTab] = useState('Waiting');
@@ -80,7 +82,7 @@ export default function CasesTab({ doctorData }: { doctorData: MhdUser }) {
     if (!open) return;
     setBusy(true);
     try {
-      const prescText = rx.filter((r) => r.name.trim()).map((r) => `${r.name} — ${r.dose} — ${r.days} days — ${r.inst}`).join('\n');
+      const prescText = rx.filter((r) => r.name.trim()).map((r) => `${r.name} — ${r.dose} — ${r.days} days — ${r.inst}${parseTimes(r.times).length ? ` — at ${parseTimes(r.times).map(fmtTime).join(', ')}` : ''}`).join('\n');
       await updateDoc(doc(db, 'cases', open.id), {
         status: 'reviewed', doctorId: doctorData.id, doctorName: 'Dr. ' + doctorData.name,
         reviewedAt: Date.now(), fee: Number(notes.fee) || 0, doctorNotes: notes.doctorNotes,
@@ -92,8 +94,11 @@ export default function CasesTab({ doctorData }: { doctorData: MhdUser }) {
           patientId: open.patientId, name: r.name.trim(), dosage: [r.dose, r.inst].filter(Boolean).join(' '),
           startDate: todayStr(), durationDays: r.days, prescribedBy: 'Dr. ' + doctorData.name,
           verified: true, verifiedBy: 'Dr. ' + doctorData.name, verifiedAt: Date.now(),
-          source: 'doctor', active: true, createdAt: Date.now(),
+          source: 'doctor', active: true, createdAt: Date.now(), times: parseTimes(r.times),
         });
+      }
+      if (rx.some((x) => x.name.trim() && parseTimes(x.times).length)) {
+        await notify(open.patientId, 'New medicine reminders', `Dr. ${doctorData.name} prescribed medicine with timings. Open Medicine Reminder to see when to take each one.`, 'reminders');
       }
       const tDate = todayStr();
       await addDoc(collection(db, 'timeline'), { patientId: open.patientId, date: tDate, type: 'consult', icon: '', title: `Consultation by Dr. ${doctorData.name}`, description: open.chiefComplaint, createdAt: Date.now() });
@@ -122,7 +127,7 @@ export default function CasesTab({ doctorData }: { doctorData: MhdUser }) {
 
   return (
     <div className="max-w-[1120px] space-y-6 pb-12">
-      <PageHeader title="Cases" sub="Review waiting cases — prescriptions create medicines, bill and timeline automatically." />
+      <PageHeader title="Cases" sub="Review waiting cases — prescriptions create medicines, reminders, bill and timeline automatically." />
       <FilterPills filters={['Waiting', 'Reviewed']} value={tab} onChange={setTab} />
 
       {list.length === 0 ? (
@@ -197,12 +202,24 @@ export default function CasesTab({ doctorData }: { doctorData: MhdUser }) {
                   </div>
                   <div className="space-y-2">
                     {rx.map((r, i) => (
-                      <div key={`rx-${i}`} className="grid grid-cols-[1.2fr_1fr_0.6fr_1.2fr_auto] gap-2">
+                      <div key={`rx-${i}`} className="space-y-1.5 rounded-lg border border-line p-2">
+                      <div className="grid grid-cols-[1.2fr_1fr_0.6fr_1.2fr_auto] gap-2">
                         <input value={r.name} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} placeholder="Medicine" className={inputCls} />
                         <input value={r.dose} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, dose: e.target.value } : x))} placeholder="Dose" className={inputCls} />
                         <input value={r.days} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, days: e.target.value } : x))} placeholder="Days" className={inputCls} />
                         <input value={r.inst} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, inst: e.target.value } : x))} placeholder="Instructions" className={inputCls} />
                         <button type="button" onClick={() => setRx(rx.filter((_, j) => j !== i))} className="p-2 text-danger hover:bg-danger-bg rounded-lg"><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input value={r.times} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, times: e.target.value } : x))} placeholder="Reminder times, e.g. 8am, 2pm, 8pm" className={inputCls + ' flex-1 min-w-[200px]'} />
+                        {QUICK_TIMES.map(([label, t]) => {
+                          const on = parseTimes(r.times).includes(t);
+                          return (
+                            <button key={t} type="button" onClick={() => setRx(rx.map((x, j) => j === i ? { ...x, times: (on ? parseTimes(x.times).filter((v) => v !== t) : [...parseTimes(x.times), t]).join(', ') } : x))}
+                              className={`rounded-full border px-3 py-1 text-[12px] font-medium ${on ? 'border-gold bg-active text-heading' : 'border-line text-muted hover:border-gold'}`}>{label}</button>
+                          );
+                        })}
+                      </div>
                       </div>
                     ))}
                   </div>

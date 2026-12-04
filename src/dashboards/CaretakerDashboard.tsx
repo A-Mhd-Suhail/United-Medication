@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, Bell, Calendar, Check, LayoutDashboard, Pill, UserCircle, UserRound, Users,
 } from 'lucide-react';
@@ -8,6 +8,9 @@ import { auth, db } from '../firebase';
 import type { Appointment, Medicine, MhdUser } from '../lib/types';
 import { todayStr } from '../lib/format';
 import { notify } from '../lib/fs';
+import { useDoses } from '../lib/useDoses';
+import { GRACE_MS, beep, escalateMissed, fmtTime, markDoseTaken, systemNotify } from '../lib/doses';
+import { toast } from '../components/Toaster';
 import NotificationsTab from '../tabs/shared/NotificationsTab';
 import SettingsTab from '../tabs/shared/SettingsTab';
 import PortalShell, { PortalLoading, useTabNav, type NavItem } from '../components/PortalShell';
@@ -77,6 +80,23 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
   }, [patientIds.join(',')]);
 
   const selected = patients.find((p) => p.id === selectedId);
+
+  // Missed-dose watch: today's doses for every patient who accepted this caretaker.
+  const watched = patients.filter((p) => p.caretakerAssignment?.status === 'accepted' || p.id === me?.caretakerPatientId);
+  const { doses: allDoses, now } = useDoses(watched.map((p) => p.id));
+  const nameOf = (id: string) => patients.find((p) => p.id === id)?.name || 'Patient';
+  const missedDoses = allDoses.filter((d) => d.state === 'missed');
+  const alerted = useRef(new Set<string>());
+  useEffect(() => {
+    if (!me?.id) return;
+    for (const d of missedDoses) {
+      if (alerted.current.has(d.id) || now - d.dueAt > GRACE_MS + 2 * 3600_000) continue;
+      alerted.current.add(d.id);
+      const msg = `${nameOf(d.patientId)} missed ${d.name} (${fmtTime(d.time)})`;
+      if (d.log?.escalated) continue; // already announced (notification exists); the list below still shows it
+      escalateMissed(d, nameOf(d.patientId), me.id).then((won) => { if (won) { toast(msg, 'err'); beep(); systemNotify('Missed medicine', msg); } }).catch(() => alerted.current.delete(d.id));
+    }
+  }, [missedDoses.map((d) => d.id).join(','), me?.id]);
   const today = todayStr();
   const patientMeds = useMemo(() => medicines.filter((m) => m.patientId === selectedId && m.active !== false), [medicines, selectedId]);
   const patientAppts = useMemo(() => appointments.filter((a) => a.patientId === selectedId).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)), [appointments, selectedId]);
@@ -144,6 +164,20 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                     ))}
                   </select>
                 </div>
+              )}
+
+              {page !== 'myinfo' && page !== 'notifications' && missedDoses.length > 0 && (
+                <section className="rounded-2xl border border-danger-bd bg-danger-bg p-5" role="alert">
+                  <h2 className="text-base font-bold text-danger">Missed medicine today ({missedDoses.length})</h2>
+                  <div className="mt-3 divide-y divide-danger-bd/50">
+                    {missedDoses.map((d) => (
+                      <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+                        <span className="text-ink"><b>{nameOf(d.patientId)}</b> did not take <b>{d.name}</b> due at {fmtTime(d.time)}</span>
+                        <button onClick={() => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
               )}
 
               {page === 'overview' && (

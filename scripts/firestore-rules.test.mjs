@@ -36,6 +36,10 @@ await t('patient cannot read another patient', assertFails(getDoc(doc(p1, 'users
 await t('patient lists doctors', assertSucceeds(getDocs(query(collection(p1, 'users'), where('role', '==', 'doctor')))));
 await t('patient lists hospitals', assertSucceeds(getDocs(query(collection(p1, 'users'), where('role', '==', 'hospital')))));
 await t('patient cannot list all patients', assertFails(getDocs(query(collection(p1, 'users'), where('role', '==', 'patient')))));
+await t('patient writes own dose log', assertSucceeds(setDoc(doc(as('pat1'), 'doseLogs/m1_2026-01-01_0800'), { patientId: 'pat1', status: 'taken', date: '2026-01-01' })));
+await t('patient cannot write another patient dose log', assertFails(setDoc(doc(as('pat1'), 'doseLogs/zz'), { patientId: 'pat2', status: 'taken' })));
+await t('patient own dose log query', assertSucceeds(getDocs(query(collection(as('pat1'), 'doseLogs'), where('patientId', 'in', ['pat1']), where('date', '==', '2026-01-01')))));
+await t('caretaker escalates a dose log', assertSucceeds(setDoc(doc(as('care1'), 'doseLogs/m1_2026-01-01_0900'), { patientId: 'pat1', escalated: true }, { merge: true })));
 await t('patient own medicines query', assertSucceeds(getDocs(query(collection(p1, 'medicines'), where('patientId', '==', 'pat1')))));
 await t('patient cannot query others medicines', assertFails(getDocs(query(collection(p1, 'medicines'), where('patientId', '==', 'pat2')))));
 await t('patient cannot dump medicines', assertFails(getDocs(collection(p1, 'medicines'))));

@@ -56,6 +56,8 @@ export interface Medicine {
   dosage: string;
   startDate: string;
   durationDays?: string;
+  /** Reminder times, 24h "HH:MM", set by the prescribing doctor. */
+  times?: string[];
   prescribedBy?: string;
   verified?: boolean;
   verifiedBy?: string;
@@ -253,4 +255,20 @@ export interface HospitalJoinRequest {
   reviewedBy?: string;
   rejectReason?: string;
   [key: string]: unknown;
+}
+
+/** One scheduled dose of a medicine on one day. The doc id is `<medicineId>_<date>_<HHMM>`. */
+export interface DoseLog {
+  id: string;
+  patientId: string;
+  medicineId: string;
+  name: string;
+  date: string;
+  time: string;
+  dueAt: number;
+  status: 'pending' | 'taken';
+  takenAt?: number;
+  takenBy?: string;
+  escalated?: boolean;
+  escalatedAt?: number;
 }

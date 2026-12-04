@@ -1,7 +1,7 @@
-import { lazy, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   LayoutDashboard, CalendarClock, FileText, Pill, Activity, Calendar, QrCode, Bell, UserCircle,
-  Stethoscope, HeartHandshake, ListChecks, Flame, History, CreditCard,
+  Stethoscope, HeartHandshake, AlarmClock, ListChecks, Flame, History, CreditCard,
 } from 'lucide-react';
 import { auth, db } from '../firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -15,6 +15,8 @@ const DashboardTab = lazy(() => import('../tabs/patient/DashboardTab'));
 const ActivityTab = lazy(() => import('../tabs/patient/ActivityTab'));
 const UpcomingTab = lazy(() => import('../tabs/UpcomingTab'));
 const MyCaseTab = lazy(() => import('../tabs/MyCaseTab'));
+const MedicineReminderTab = lazy(() => import('../tabs/patient/MedicineReminderTab'));
+const DoseWatcher = lazy(() => import('../components/DoseWatcher'));
 const MedicinesTab = lazy(() => import('../tabs/MedicinesTab'));
 const ResultsTab = lazy(() => import('../tabs/ResultsTab'));
 const AppointmentsTab = lazy(() => import('../tabs/AppointmentsTab'));
@@ -34,6 +36,7 @@ const NAV: NavItem[] = [
   { key: 'upcoming', label: 'upcoming', icon: CalendarClock, group: 'Overview' },
   { key: 'mycase', label: 'mycase', icon: FileText, group: 'Care' },
   { key: 'meds', label: 'meds', icon: Pill, group: 'Care' },
+  { key: 'reminders', label: 'Medicine Reminder', icon: AlarmClock, group: 'Care' },
   { key: 'results', label: 'results', icon: ListChecks, group: 'Care' },
   { key: 'appts', label: 'appts', icon: Calendar, group: 'Care' },
   { key: 'doctors', label: 'doctors', icon: Stethoscope, group: 'Care' },
@@ -84,6 +87,7 @@ export default function PatientDashboard({ onLogout }: { onLogout: () => void })
         {tab === 'upcoming' && <UpcomingTab patientData={me} />}
         {tab === 'mycase' && <MyCaseTab patientData={me} />}
         {tab === 'meds' && <MedicinesTab patientData={me} />}
+        {tab === 'reminders' && <MedicineReminderTab patientData={me} />}
         {tab === 'results' && <ResultsTab patientData={me} />}
         {tab === 'appts' && <AppointmentsTab patientData={me} />}
         {tab === 'doctors' && <MyDoctorsTab patientData={me} />}
@@ -95,6 +99,7 @@ export default function PatientDashboard({ onLogout }: { onLogout: () => void })
         {tab === 'notifs' && <NotificationsTab />}
         {tab === 'myinfo' && <SettingsTab me={me} onSaved={setMe} onNavigate={go} />}
       </PortalShell>
+      <Suspense fallback={null}><DoseWatcher me={me} /></Suspense>
       {emOpen && <EmergencyOverlay me={me} onClose={() => setEmOpen(false)} />}
     </>
   );
