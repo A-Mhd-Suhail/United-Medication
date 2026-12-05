@@ -9,14 +9,17 @@ import { db } from '../firebase';
 import type { DoseLog, Medicine } from './types';
 import { notify } from './fs';
 
+/** Each reminder waits 5 minutes for "done". The patient may snooze up to 3 times (5 more minutes each);
+ * after the last window passes the dose counts as missed and the caretaker is told. */
 export const GRACE_MS = 5 * 60_000;
+export const MAX_SNOOZES = 3;
 
 export interface Dose {
   id: string; medicineId: string; patientId: string; name: string; dosage: string;
   date: string; time: string; dueAt: number;
 }
-export type DoseState = 'upcoming' | 'due' | 'taken' | 'missed';
-export interface DoseView extends Dose { state: DoseState; log?: DoseLog }
+export type DoseState = 'upcoming' | 'due' | 'snoozed' | 'taken' | 'missed';
+export interface DoseView extends Dose { state: DoseState; log?: DoseLog; snoozes: number; /** when the dose becomes missed */ deadline: number; /** when the next reminder fires */ remindAt: number }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -76,9 +79,12 @@ export function viewDoses(meds: Medicine[], logs: DoseLog[], date: string, now: 
   const byId = new Map(logs.map((l) => [l.id, l]));
   return dosesForDay(meds, date).map((d) => {
     const log = byId.get(d.id);
+    const snoozes = Math.min(log?.snoozes || 0, MAX_SNOOZES);
+    const remindAt = d.dueAt + snoozes * GRACE_MS;
+    const deadline = remindAt + GRACE_MS;
     const state: DoseState = log?.status === 'taken' ? 'taken'
-      : now < d.dueAt ? 'upcoming' : now < d.dueAt + GRACE_MS ? 'due' : 'missed';
-    return { ...d, state, log };
+      : now < d.dueAt ? 'upcoming' : now < remindAt ? 'snoozed' : now < deadline ? 'due' : 'missed';
+    return { ...d, state, log, snoozes, deadline, remindAt };
   });
 }
 
@@ -88,6 +94,11 @@ export async function markDoseTaken(d: Dose, byName: string) {
   await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'taken', takenAt: Date.now(), takenBy: byName }, { merge: true });
   // keep the simple "taken today" tick in sync for the older medicine screens
   updateDoc(doc(db, 'medicines', d.medicineId), { [`takenDates.${d.date}`]: true }).catch(() => { /* best effort */ });
+}
+
+export async function snoozeDose(d: DoseView) {
+  if (d.snoozes >= MAX_SNOOZES) return;
+  await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'pending', snoozes: d.snoozes + 1 }, { merge: true });
 }
 
 /** Tell the caretaker a dose was missed. Safe to call from several browsers: only the first one wins. */
@@ -101,6 +112,7 @@ export async function escalateMissed(d: Dose, patientName: string, caretakerId: 
   });
   if (won) {
     await notify(caretakerId, 'Missed medicine', `${patientName} did not take ${d.name} (${fmtTime(d.time)}) within 5 minutes.`, 'overview');
+    await notify(d.patientId, 'You missed your medicine', `You did not take ${d.name} (${fmtTime(d.time)}). Your caretaker has been informed. Please take it now.`, 'reminders');
   }
   return won;
 }

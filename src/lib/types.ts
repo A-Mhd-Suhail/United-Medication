@@ -269,6 +269,8 @@ export interface DoseLog {
   status: 'pending' | 'taken';
   takenAt?: number;
   takenBy?: string;
+  /** How many times the patient pressed Snooze (max 3). */
+  snoozes?: number;
   escalated?: boolean;
   escalatedAt?: number;
 }

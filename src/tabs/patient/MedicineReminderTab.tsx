@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { AlarmClock, BellRing, Check, Clock, HeartHandshake, Pill } from 'lucide-react';
+import { AlarmClock, BellRing, BellOff, Check, Clock, HeartHandshake, Phone, Pill } from 'lucide-react';
 import type { MhdUser } from '../../lib/types';
 import { useDoses } from '../../lib/useDoses';
-import { GRACE_MS, fmtTime, markDoseTaken, type DoseState } from '../../lib/doses';
+import { MAX_SNOOZES, fmtTime, markDoseTaken, snoozeDose, type DoseState } from '../../lib/doses';
 import { toast } from '../../components/Toaster';
 import { PageHeader, Loading, EmptyState, StatusChip } from '../common';
 
-const LABEL: Record<DoseState, string> = { upcoming: 'Upcoming', due: 'Take now', taken: 'Taken', missed: 'Missed' };
+const LABEL: Record<DoseState, string> = { upcoming: 'Upcoming', due: 'Take now', snoozed: 'Snoozed', taken: 'Taken', missed: 'Missed' };
 
 export default function MedicineReminderTab({ patientData }: { patientData: MhdUser }) {
   const { doses, loading, now } = useDoses([patientData.id]);
@@ -27,13 +27,22 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
     finally { setBusyId(''); }
   };
 
+  const snooze = async (id: string) => {
+    const d = doses.find((x) => x.id === id);
+    if (!d) return;
+    setBusyId(id);
+    try { await snoozeDose(d); toast('Snoozed for 5 minutes', 'info'); }
+    catch { toast('Could not save. Try again.', 'err'); }
+    finally { setBusyId(''); }
+  };
+
   if (loading) return <div className="max-w-[1120px]"><Loading /></div>;
   const left = doses.filter((d) => d.state === 'upcoming' || d.state === 'due').length;
   const missed = doses.filter((d) => d.state === 'missed').length;
 
   return (
     <div className="max-w-[1120px] space-y-6 pb-12">
-      <PageHeader title="Medicine Reminder" sub="Medicines your doctor prescribed, with the time to take each one. Mark each dose as done — if you do not within 5 minutes, your caretaker is told." />
+      <PageHeader title="Medicine Reminder" sub="Medicines your doctor prescribed, with the time to take each one. Mark each dose as done. You can snooze up to 3 times (5 minutes each); after that your caretaker is told." />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4"><p className="eyebrow !text-muted">Left today</p><p className="mt-1 font-display text-[30px] font-light text-heading">{left}</p></div>
@@ -41,7 +50,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
         <div className="card flex items-start gap-3 p-4">
           <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-gold" strokeWidth={1.5} />
           <p className="text-[12.5px] leading-relaxed text-muted">
-            {caretaker ? <>Missed doses go to <b className="text-ink">{caretaker}</b>.</> : 'No caretaker connected. Ask your doctor to assign one so missed doses reach them.'}
+            {caretaker ? <>Missed doses go to <b className="text-ink">{caretaker}</b>. <button onClick={() => window.dispatchEvent(new CustomEvent('mhd:navigate', { detail: 'caretaker' }))} className="inline-flex items-center gap-1 font-semibold text-primary-ink hover:underline"><Phone className="h-3 w-3" /> Call</button></> : 'No caretaker connected. Ask your doctor to assign one so missed doses reach them.'}
           </p>
         </div>
       </div>
@@ -58,7 +67,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
       ) : (
         <div className="space-y-3">
           {doses.map((d) => {
-            const mins = Math.max(1, Math.ceil((d.dueAt + GRACE_MS - now) / 60000));
+            const mins = Math.max(1, Math.ceil((d.deadline - now) / 60000));
             return (
               <div key={d.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 shadow-sm ${d.state === 'due' ? 'border-gold bg-active' : d.state === 'missed' ? 'border-danger-bd bg-danger-bg/40' : 'border-line bg-surface'}`}>
                 <div className="flex min-w-0 items-center gap-3">
@@ -70,6 +79,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
                     <p className="mt-0.5 text-[12px] text-muted">
                       {d.dosage || 'As prescribed'}
                       {d.state === 'due' && ` · mark within ${mins} min`}
+                      {d.state === 'snoozed' && ` · reminds again at ${new Date(d.remindAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}
                       {d.state === 'taken' && d.log?.takenAt && ` · taken at ${new Date(d.log.takenAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}
                       {d.state === 'missed' && (d.log?.escalated ? ' · caretaker informed' : '')}
                     </p>
@@ -77,6 +87,12 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusChip ok={d.state === 'taken'} warn={d.state === 'due'} danger={d.state === 'missed'}>{LABEL[d.state]}</StatusChip>
+                  {d.state === 'due' && d.snoozes < MAX_SNOOZES && (
+                    <button onClick={() => snooze(d.id)} disabled={busyId === d.id}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[12.5px] font-medium text-muted hover:border-gold disabled:opacity-60">
+                      <BellOff className="h-4 w-4" /> {`Snooze · ${MAX_SNOOZES - d.snoozes} left`}
+                    </button>
+                  )}
                   {d.state !== 'taken' && (
                     <button onClick={() => done(d.id)} disabled={busyId === d.id}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-on-primary hover:bg-primary-d disabled:opacity-60">

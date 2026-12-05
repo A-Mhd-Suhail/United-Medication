@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { MhdUser } from '../lib/types';
 import { useDoses } from '../lib/useDoses';
-import { GRACE_MS, beep, escalateMissed, fmtTime, systemNotify } from '../lib/doses';
+import { beep, escalateMissed, fmtTime, systemNotify } from '../lib/doses';
 import { toast } from './Toaster';
 
 /** Runs for the whole patient session: reminds at each dose time, and tells the caretaker if it is not marked in 5 minutes. */
@@ -13,17 +13,18 @@ export default function DoseWatcher({ me }: { me: MhdUser }) {
 
   useEffect(() => {
     for (const d of doses) {
-      if (d.state === 'due' && !seen.current.has(`d${d.id}`)) {
-        seen.current.add(`d${d.id}`);
+      // one pop-up per reminder: the first one and again after each snooze
+      if (d.state === 'due' && !seen.current.has(`d${d.id}_${d.snoozes}`)) {
+        seen.current.add(`d${d.id}_${d.snoozes}`);
         const msg = `Time to take ${d.name} — ${fmtTime(d.time)}`;
         toast(msg, 'info'); beep(); systemNotify('Medicine reminder', msg);
       }
-      // only alert for recent misses; older ones just show as missed in the Medicine Reminder page
-      const fresh = now - d.dueAt < GRACE_MS + 2 * 3600_000;
-      if (d.state === 'missed' && fresh && !d.log?.escalated && !seen.current.has(`m${d.id}`)) {
+      // only warn for recent misses; older ones just show as missed in the Medicine Reminder page
+      if (d.state === 'missed' && now - d.deadline < 2 * 3600_000 && !seen.current.has(`m${d.id}`)) {
         seen.current.add(`m${d.id}`);
         toast(caretakerId ? `You missed ${d.name} (${fmtTime(d.time)}). Your caretaker was informed.` : `You missed ${d.name} (${fmtTime(d.time)}).`, 'err');
-        if (caretakerId) escalateMissed(d, me.name, caretakerId).catch(() => { seen.current.delete(`m${d.id}`); });
+        beep(); systemNotify('You missed your medicine', `Please take ${d.name} now.`);
+        if (caretakerId && !d.log?.escalated) escalateMissed(d, me.name, caretakerId).catch(() => { /* retried on next load */ });
       }
     }
   }, [doses, now, caretakerId, me.name]);

@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, Bell, Calendar, Check, LayoutDashboard, Pill, UserCircle, UserRound, Users,
+  Activity, Bell, Calendar, Check, LayoutDashboard, Phone, Pill, UserCircle, UserRound, Users,
 } from 'lucide-react';
 import { collection, doc, getDoc, onSnapshot, query, where, updateDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../firebase';
 import type { Appointment, Medicine, MhdUser } from '../lib/types';
-import { todayStr } from '../lib/format';
+import { todayStr, telLink } from '../lib/format';
 import { notify } from '../lib/fs';
 import { useDoses } from '../lib/useDoses';
-import { GRACE_MS, beep, escalateMissed, fmtTime, markDoseTaken, systemNotify } from '../lib/doses';
+import { beep, escalateMissed, fmtTime, markDoseTaken, systemNotify } from '../lib/doses';
 import { toast } from '../components/Toaster';
 import NotificationsTab from '../tabs/shared/NotificationsTab';
 import SettingsTab from '../tabs/shared/SettingsTab';
@@ -90,7 +90,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
   useEffect(() => {
     if (!me?.id) return;
     for (const d of missedDoses) {
-      if (alerted.current.has(d.id) || now - d.dueAt > GRACE_MS + 2 * 3600_000) continue;
+      if (alerted.current.has(d.id) || now - d.deadline > 2 * 3600_000) continue;
       alerted.current.add(d.id);
       const msg = `${nameOf(d.patientId)} missed ${d.name} (${fmtTime(d.time)})`;
       if (d.log?.escalated) continue; // already announced (notification exists); the list below still shows it
@@ -173,7 +173,12 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                     {missedDoses.map((d) => (
                       <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
                         <span className="text-ink"><b>{nameOf(d.patientId)}</b> did not take <b>{d.name}</b> due at {fmtTime(d.time)}</span>
+                        <span className="flex items-center gap-2">
+                          {telLink(patients.find((p) => p.id === d.patientId)?.phone) && (
+                            <a href={telLink(patients.find((p) => p.id === d.patientId)?.phone) || '#'} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-on-primary hover:bg-primary-d"><Phone className="h-3.5 w-3.5" /> Call patient</a>
+                          )}
                         <button onClick={() => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>
+                        </span>
                       </div>
                     ))}
                   </div>
