@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// MED ALLIANCE — Firestore security rules.
+// United Medication — Firestore security rules.
 //
 // Principles
 //  - Nothing is public: every read and write needs a signed-in user.

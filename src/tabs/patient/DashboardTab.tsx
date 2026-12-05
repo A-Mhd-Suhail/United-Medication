@@ -45,6 +45,8 @@ export default function DashboardTab({ me, go }: { me: MhdUser; go: (tab: string
   const taken = todayDoses.filter((d) => d.state === 'taken').length;
   const missed = todayDoses.filter((d) => d.state === 'missed').length;
   const nextDose = todayDoses.find((d) => d.state === 'due' || d.state === 'snoozed' || d.state === 'upcoming');
+  const pct = todayDoses.length ? Math.round((taken / todayDoses.length) * 100) : 0;
+  const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   const pendingReports = (reports || []).filter((r) => !r.verified).length;
   const caretaker = me.caretakerAssignment?.status === 'accepted' ? me.caretakerAssignment.caretakerName : '';
   const bmi = Number(me.heightCm) > 0 && Number(me.weightKg) > 0 ? (Number(me.weightKg) / ((Number(me.heightCm) / 100) ** 2)).toFixed(1) : '';
@@ -64,9 +66,13 @@ export default function DashboardTab({ me, go }: { me: MhdUser; go: (tab: string
   ];
 
   const stat = (icon: React.ReactNode, label: string, value: React.ReactNode, sub: string, tone = 'text-heading') => (
-    <div className="card p-5">
-      <div className="flex items-center justify-between"><p className="eyebrow !text-muted">{label}</p><span className="text-gold-ink">{icon}</span></div>
-      <p className={`mt-3 font-display text-[28px] font-light leading-none ${tone}`}>{value}</p>
+    <div className="card group relative overflow-hidden p-5 transition-shadow hover:shadow-md">
+      <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-gold via-champagne to-transparent" aria-hidden />
+      <div className="flex items-center justify-between">
+        <p className="eyebrow !text-muted">{label}</p>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-active text-gold-ink">{icon}</span>
+      </div>
+      <p className={`mt-4 truncate font-display text-[26px] font-light leading-none sm:text-[32px] ${tone}`}>{value}</p>
       <p className="mt-2 truncate text-[12.5px] text-muted">{sub}</p>
     </div>
   );
@@ -74,26 +80,41 @@ export default function DashboardTab({ me, go }: { me: MhdUser; go: (tab: string
   return (
     <div className="space-y-6 pb-12">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-black p-6 text-white sm:p-8" aria-label="Welcome">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/15 blur-3xl" aria-hidden />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section className="relative overflow-hidden rounded-2xl bg-black text-white shadow-lg" aria-label="Welcome">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(181,150,85,0.28),transparent_60%)]" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-champagne to-transparent" aria-hidden />
+        <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">{t(greetKey())}</p>
-            <h2 className="mt-2 font-display text-[clamp(1.8rem,3.4vw,2.6rem)] font-light leading-[1.1]">{me.name}</h2>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono font-bold tracking-wide">{me.healthId}</span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-champagne">{t(greetKey())} <span className="text-white/40">·</span> <span className="font-semibold text-white/60">{todayLabel}</span></p>
+            <h2 className="mt-3 font-display text-[clamp(2rem,3.8vw,3rem)] font-light leading-[1.05]">{me.name}</h2>
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="rounded-full border border-champagne/40 bg-white/5 px-3 py-1 font-mono font-bold tracking-wide text-champagne">{me.healthId}</span>
               {age > 0 && <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1">{age} yrs{me.gender ? ` · ${me.gender}` : ''}</span>}
               {me.bloodGroup && <span className="inline-flex items-center gap-1 rounded-full bg-danger px-3 py-1 font-bold"><Droplet className="h-3 w-3" aria-hidden />{me.bloodGroup}</span>}
             </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button onClick={() => setBooking(true)} className="btn btn-gold shrink-0"><CalendarPlus className="h-4 w-4" aria-hidden /> Book Appointment</button>
+              {nextDose && (
+                <button onClick={() => go('reminders')} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-left backdrop-blur hover:bg-white/10">
+                  <AlarmClock className="h-5 w-5 text-champagne" aria-hidden />
+                  <span><span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">Next medicine</span><span className="block text-[14px] font-semibold">{nextDose.name} · {fmtTime(nextDose.time)}</span></span>
+                </button>
+              )}
+            </div>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {nextDose && (
-              <button onClick={() => go('reminders')} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left hover:bg-white/10">
-                <AlarmClock className="h-5 w-5 text-gold" aria-hidden />
-                <span><span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">Next medicine</span><span className="block text-[14px] font-semibold">{nextDose.name} · {fmtTime(nextDose.time)}</span></span>
-              </button>
-            )}
-            <button onClick={() => setBooking(true)} className="btn btn-gold shrink-0"><CalendarPlus className="h-4 w-4" aria-hidden /> Book Appointment</button>
+          <div className="flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur" aria-label="Today's adherence">
+            <div className="relative h-[104px] w-[104px] shrink-0">
+              <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="8" />
+                <circle cx="50" cy="50" r="42" fill="none" stroke="#D8C18B" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(pct / 100) * 263.9} 263.9`} className="transition-all duration-700" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="font-display text-[26px] font-light leading-none">{todayDoses.length ? `${pct}%` : '—'}</span></div>
+            </div>
+            <div>
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-white/60">Today&apos;s adherence</p>
+              <p className="mt-1.5 text-[15px] font-semibold">{todayDoses.length ? `${taken} of ${todayDoses.length} doses taken` : 'No doses scheduled'}</p>
+              <p className={`mt-1 text-[12.5px] ${missed ? 'text-[#F0A3A3]' : 'text-white/60'}`}>{missed ? `${missed} missed` : todayDoses.length ? 'On track' : 'Enjoy your day'}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -119,9 +140,10 @@ export default function DashboardTab({ me, go }: { me: MhdUser; go: (tab: string
             {dosesLoading || meds === null ? <p className="p-6 text-[13px] text-muted">{t('Loading…')}</p> : todayDoses.length > 0 ? (
               <ul className="divide-y divide-line">
                 {todayDoses.map((d) => (
-                  <li key={d.id} className="flex items-center gap-4 px-5 py-3.5">
+                  <li key={d.id} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-stripe">
                     <p className="tnum w-[72px] shrink-0 text-[14px] font-bold text-heading">{fmtTime(d.time)}</p>
-                    <div className="min-w-0 flex-1 border-l border-line pl-4">
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ring-4 ${d.state === 'taken' ? 'bg-ok ring-ok-bg' : d.state === 'missed' ? 'bg-danger ring-danger-bg' : d.state === 'upcoming' ? 'bg-ghost ring-app' : 'bg-gold ring-active'}`} aria-hidden />
+                    <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-2 text-[14px] font-bold text-heading"><span className="truncate" data-no-i18n>{d.name}</span>{d.state === 'taken' && <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" aria-label="Taken" />}</p>
                       <p className="mt-0.5 truncate text-[12.5px] text-muted" data-no-i18n>{d.dosage || '—'}</p>
                     </div>
@@ -239,8 +261,8 @@ export default function DashboardTab({ me, go }: { me: MhdUser; go: (tab: string
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           {actions.map(([label, Icon, key]) => (
             <li key={key}>
-              <button onClick={() => go(key)} className="card group flex min-h-[84px] w-full flex-col justify-between gap-3 p-4 text-left hover:border-gold">
-                <Icon className="h-5 w-5 text-gold-ink" strokeWidth={1.5} aria-hidden />
+              <button onClick={() => go(key)} className="card group flex min-h-[104px] w-full flex-col justify-between gap-4 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-gold hover:shadow-md">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-active text-gold-ink transition-colors group-hover:bg-gold group-hover:text-black"><Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden /></span>
                 <span className="flex items-center justify-between gap-2 text-[13.5px] font-semibold text-heading">{label}<ArrowRight className="h-3.5 w-3.5 shrink-0 text-ghost transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
               </button>
             </li>

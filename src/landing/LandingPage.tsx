@@ -22,10 +22,10 @@ const EMAIL = 'unitedmadication@gmail.com';
 
 const INFO_BASE: Pick<Record<InfoKey, { title: string; icon: typeof Info; body: string[] }>, 'about' | 'security'> = {
   about: {
-    title: 'About MED ALLIANCE',
+    title: 'About United Medication',
     icon: Info,
     body: [
-      'MED ALLIANCE is a patient-centric digital healthcare platform. It connects patients, caretakers, doctors, hospitals and government administrators through a shared health identity and connected medical records.',
+      'United Medication is a patient-centric digital healthcare platform. It connects patients, caretakers, doctors, hospitals and government administrators through a shared health identity and connected medical records.',
       'The aim is to keep a person’s identity, history and care information together, and to cut the fragmented records, paperwork and delays that come from moving between providers.',
     ],
   },
@@ -45,7 +45,7 @@ const PRIVACY_TERMS: Partial<Record<InfoKey, { title: string; icon: typeof Info;
     title: 'Privacy Policy',
     icon: Lock,
     body: [
-      'MED ALLIANCE is a prototype. Please do not enter real patient data. Demo accounts hold sample data only.',
+      'United Medication is a prototype. Please do not enter real patient data. Demo accounts hold sample data only.',
       'What the platform stores: the profile you provide at registration, and the records created through care activity (appointments, cases, medicines, reports, bills, notifications and access logs), held in Firebase Authentication and Cloud Firestore.',
       'Access is role-based: patients see their own records; doctors, hospitals and administrators see what their role allows. Health QR codes carry identifiers and tokens, not the full medical record.',
       'Questions or requests about data: unitedmadication@gmail.com. A production release would require a legally reviewed policy.',
@@ -55,7 +55,7 @@ const PRIVACY_TERMS: Partial<Record<InfoKey, { title: string; icon: typeof Info;
     title: 'Terms and Conditions',
     icon: Info,
     body: [
-      'MED ALLIANCE is a hackathon prototype built by Team NightBerrieZ. It is provided as is, for demonstration and evaluation.',
+      'United Medication is a hackathon prototype built by Team NightBerrieZ. It is provided as is, for demonstration and evaluation.',
       'It does not provide medical advice and is not a certified clinical information system. Do not rely on it for diagnosis, treatment or emergencies.',
       'Do not upload real patient information. Use accounts only for the role you are registered for, and do not attempt to access other users’ records.',
       'These terms are a prototype notice, not a legal contract. A production release would require legally reviewed terms.',
@@ -222,7 +222,7 @@ export default function LandingPage({ onLogin, onSignup, onDemo, onAdmin, authLo
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <Heading eyebrow="The ecosystem" title={<>Care should not restart at every front desk.</>} />
           <div data-reveal style={d(1)} className="space-y-6 text-[16.5px] leading-[1.75] text-muted lg:pt-10">
-            <p>MED ALLIANCE is a patient-centric digital healthcare platform. It connects patients, caretakers, doctors, hospitals and government administrators through a shared health identity and connected medical records.</p>
+            <p>United Medication is a patient-centric digital healthcare platform. It connects patients, caretakers, doctors, hospitals and government administrators through a shared health identity and connected medical records.</p>
             <p>The aim is to keep a person’s identity, history and care information together, and to cut the fragmented records, paperwork and delays that come from moving between providers.</p>
             <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-6 text-[13px] font-bold text-heading sm:grid-cols-4">
               {['Role-based access', 'Firebase Authentication', 'Consent-aware care', 'Ten languages'].map((x) => (
@@ -388,7 +388,7 @@ export default function LandingPage({ onLogin, onSignup, onDemo, onAdmin, authLo
           ))}
         </dl>
         <p className="mt-8 max-w-[70ch] text-[13px] leading-relaxed text-white/45">
-          MED ALLIANCE is a prototype. It does not provide medical advice and is not a certified clinical information system. It should not hold real patient data until production security rules, encryption, consent management, audit logging and regulatory review are in place.
+          United Medication is a prototype. It does not provide medical advice and is not a certified clinical information system. It should not hold real patient data until production security rules, encryption, consent management, audit logging and regulatory review are in place.
         </p>
       </Section>
 
@@ -439,7 +439,7 @@ export default function LandingPage({ onLogin, onSignup, onDemo, onAdmin, authLo
           </nav>
         </div>
         <div className="border-t border-white/10">
-          <p className="mx-auto max-w-[1320px] px-5 py-6 text-[12px] sm:px-8">© {new Date().getFullYear()} MED ALLIANCE in Cooperation · Team NightBerrieZ · Prototype, not for real patient data.</p>
+          <p className="mx-auto max-w-[1320px] px-5 py-6 text-[12px] sm:px-8">© {new Date().getFullYear()} United Medication in Cooperation · Team NightBerrieZ · Prototype, not for real patient data.</p>
         </div>
       </footer>
 

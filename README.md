@@ -1,6 +1,6 @@
-# MED ALLIANCE
+# United Medication
 
-MED ALLIANCE is a React and Firebase healthcare portal connecting patients, caretakers, doctors, hospitals, and government administrators through a shared health identity and connected medical records.
+United Medication is a React and Firebase healthcare portal connecting patients, caretakers, doctors, hospitals, and government administrators through a shared health identity and connected medical records.
 
 ## Portals
 
@@ -177,9 +177,9 @@ Configure all `VITE_FIREBASE_*` variables for Preview and Production. `vercel.js
 ## Project identity
 
 **Team:** NightBerrieZ  
-**Project:** MED ALLIANCE  
+**Project:** United Medication  
 **Tagline:** One health ID, lifelong safety
 
 ## Disclaimer
 
-MED ALLIANCE is a hackathon/prototype healthcare application. It does not provide medical advice and is not a certified clinical information system. Production use requires comprehensive privacy, security, identity, consent, audit, infrastructure, and regulatory controls.
+United Medication is a hackathon/prototype healthcare application. It does not provide medical advice and is not a certified clinical information system. Production use requires comprehensive privacy, security, identity, consent, audit, infrastructure, and regulatory controls.

@@ -5,7 +5,7 @@
  * caretaker is told only once. */
 
 import { doc, runTransaction, setDoc, updateDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { auth, db } from '../firebase';
 import type { DoseLog, Medicine } from './types';
 import { notify } from './fs';
 
@@ -83,7 +83,8 @@ export function viewDoses(meds: Medicine[], logs: DoseLog[], date: string, now: 
     const log = byId.get(d.id);
     const snoozes = Math.min(log?.snoozes || 0, MAX_SNOOZES);
     const remindAt = Math.max(d.dueAt, log?.snoozedUntil || 0);
-    const deadline = remindAt + GRACE_MS;
+    // after the last snooze there is no extra grace: the dose is missed as soon as that snooze ends
+    const deadline = remindAt + (snoozes >= MAX_SNOOZES ? 0 : GRACE_MS);
     const state: DoseState = log?.status === 'taken' ? 'taken'
       : now < d.dueAt ? 'upcoming' : now < remindAt ? 'snoozed' : now < deadline ? 'due' : 'missed';
     return { ...d, state, log, snoozes, deadline, remindAt };
@@ -96,6 +97,10 @@ export async function markDoseTaken(d: Dose, byName: string) {
   await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'taken', takenAt: Date.now(), takenBy: byName }, { merge: true });
   // keep the simple "taken today" tick in sync for the older medicine screens
   updateDoc(doc(db, 'medicines', d.medicineId), { [`takenDates.${d.date}`]: true }).catch(() => { /* best effort */ });
+  // when someone other than the patient marks it, tell the patient
+  if (auth.currentUser && auth.currentUser.uid !== d.patientId) {
+    notify(d.patientId, 'Medicine marked as taken', `${byName} marked ${d.name} as taken.`, 'reminders').catch(() => { /* best effort */ });
+  }
 }
 
 export async function snoozeDose(d: DoseView) {

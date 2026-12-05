@@ -1,0 +1,323 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation "Main" [ref=e5]:
+      - link "MED ALLIANCE home" [ref=e6] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=e7]:
+          - generic [ref=e8]:
+            - img "MED ALLIANCE" [ref=e9]
+            - generic [ref=e13]: MED ALLIANCE
+          - generic [ref=e14]: Internationally Digitalised HealthCare Network
+      - list [ref=e15]:
+        - listitem [ref=e16]:
+          - link "Home" [ref=e17] [cursor=pointer]:
+            - /url: "#top"
+        - listitem [ref=e18]:
+          - button "Platform" [ref=e19] [cursor=pointer]
+        - listitem [ref=e22]:
+          - button "Solutions" [ref=e23] [cursor=pointer]
+        - listitem [ref=e26]:
+          - button "About" [ref=e27] [cursor=pointer]
+      - generic [ref=e31]:
+        - combobox "Language" [ref=e32] [cursor=pointer]:
+          - option "English" [selected]
+          - option "हिन्दी"
+          - option "தமிழ்"
+          - option "తెలుగు"
+          - option "മലയാളം"
+          - option "ಕನ್ನಡ"
+          - option "বাংলা"
+          - option "मराठी"
+          - option "ગુજરાતી"
+          - option "ਪੰਜਾਬੀ"
+        - button "Login" [ref=e34] [cursor=pointer]
+  - banner [ref=e35]:
+    - img "A smiling doctor in a white coat with a young patient holding a teddy bear"
+    - generic [ref=e36]:
+      - paragraph [ref=e37]: Better care. Brighter tomorrow
+      - heading "Healthcare Without Boundaries." [level=1] [ref=e40]:
+        - generic [ref=e41]: Healthcare Without
+        - generic [ref=e42]: Boundaries.
+      - paragraph [ref=e43]: One Network. Complete health journey.
+      - list [ref=e44]:
+        - listitem [ref=e45]:
+          - generic [ref=e49]: Trusted Care
+        - listitem [ref=e50]:
+          - generic [ref=e56]: Connected Network
+        - listitem [ref=e57]:
+          - generic [ref=e61]: Better Health
+    - list [ref=e64]:
+      - listitem [ref=e65]:
+        - button "Patients Enter portal" [ref=e66] [cursor=pointer]:
+          - generic [ref=e70]: Patients
+          - generic [ref=e71]: Enter portal
+      - listitem [ref=e74]:
+        - button "Caretakers Enter portal" [ref=e75] [cursor=pointer]:
+          - generic [ref=e78]: Caretakers
+          - generic [ref=e79]: Enter portal
+      - listitem [ref=e82]:
+        - button "Doctors Enter portal" [ref=e83] [cursor=pointer]:
+          - generic [ref=e88]: Doctors
+          - generic [ref=e89]: Enter portal
+      - listitem [ref=e92]:
+        - button "Hospitals Enter portal" [ref=e93] [cursor=pointer]:
+          - generic [ref=e98]: Hospitals
+          - generic [ref=e99]: Enter portal
+      - listitem [ref=e102]:
+        - button "Government Administrators Enter portal" [ref=e103] [cursor=pointer]:
+          - generic [ref=e107]: Government Administrators
+          - generic [ref=e108]: Enter portal
+  - generic [ref=e113]:
+    - generic [ref=e114]:
+      - paragraph [ref=e115]: The ecosystem
+      - heading "Care should not restart at every front desk." [level=2] [ref=e116]
+    - generic [ref=e117]:
+      - paragraph [ref=e118]: MED ALLIANCE is a patient-centric digital healthcare platform. It connects patients, caretakers, doctors, hospitals and government administrators through a shared health identity and connected medical records.
+      - paragraph [ref=e119]: The aim is to keep a person’s identity, history and care information together, and to cut the fragmented records, paperwork and delays that come from moving between providers.
+      - list [ref=e120]:
+        - listitem [ref=e121]: Role-based access
+        - listitem [ref=e123]: Firebase Authentication
+        - listitem [ref=e125]: Consent-aware care
+        - listitem [ref=e127]: Ten languages
+  - generic [ref=e130]:
+    - generic [ref=e131]:
+      - paragraph [ref=e132]: Five connected roles
+      - heading "One platform, five points of view." [level=2] [ref=e133]
+      - paragraph [ref=e134]: Every portal shares the same identity, records and design, with the tools each role actually needs.
+    - generic [ref=e135]:
+      - tablist "Portals" [ref=e136]:
+        - tab "Patient" [selected] [ref=e137] [cursor=pointer]
+        - tab "Caretaker" [ref=e142] [cursor=pointer]
+        - tab "Doctor" [ref=e146] [cursor=pointer]
+        - tab "Hospital" [ref=e152] [cursor=pointer]
+        - tab "Government Admin" [ref=e158] [cursor=pointer]
+      - generic [ref=e163]:
+        - generic [ref=e164]:
+          - heading "Patient Portal" [level=3] [ref=e168]
+          - paragraph [ref=e169]: Own your lifelong health identity, records, medicines and care journey.
+          - generic [ref=e170]:
+            - button "Sign in" [ref=e171] [cursor=pointer]
+            - button "Create account" [ref=e174] [cursor=pointer]
+            - button "Try demo" [ref=e175] [cursor=pointer]
+          - paragraph [ref=e176]: Demo accounts contain sample data only.
+        - list [ref=e177]:
+          - listitem [ref=e178]: Dashboard, health overview and patient timeline
+          - listitem [ref=e180]: Appointments, cases, medicines and results
+          - listitem [ref=e182]: Health QR, billing, notifications and emergency workflows
+  - generic [ref=e184]:
+    - generic [ref=e186]:
+      - generic [ref=e187]:
+        - paragraph [ref=e188]: Core capabilities
+        - heading "Everything a care team needs, in one record." [level=2] [ref=e189]
+      - generic [ref=e190]:
+        - button "Previous capabilities" [ref=e191] [cursor=pointer]
+        - button "Next capabilities" [ref=e194] [cursor=pointer]
+    - list "Platform capabilities" [ref=e197]:
+      - listitem [ref=e198]:
+        - generic [ref=e199]: "01"
+        - generic [ref=e202]:
+          - heading "Health overview" [level=3] [ref=e203]
+          - paragraph [ref=e204]: Vitals and health status gathered in one place and kept current by the care team.
+      - listitem [ref=e205]:
+        - generic [ref=e206]: "02"
+        - generic [ref=e211]:
+          - heading "Appointments" [level=3] [ref=e212]
+          - paragraph [ref=e213]: Book and manage consultations with doctors across connected hospitals.
+      - listitem [ref=e214]:
+        - generic [ref=e215]: "03"
+        - generic [ref=e219]:
+          - heading "Medical cases" [level=3] [ref=e220]
+          - paragraph [ref=e221]: Cases, diagnoses and case notes stay attached to the patient, not to a single visit.
+      - listitem [ref=e222]:
+        - generic [ref=e223]: "04"
+        - generic [ref=e227]:
+          - heading "Medicines & prescriptions" [level=3] [ref=e228]
+          - paragraph [ref=e229]: Prescriptions and medicines are verified by a doctor and tracked every day.
+      - listitem [ref=e230]:
+        - generic [ref=e231]: "05"
+        - generic [ref=e235]:
+          - heading "Reports & results" [level=3] [ref=e236]
+          - paragraph [ref=e237]: Hospitals upload results straight into the patient record.
+      - listitem [ref=e238]:
+        - generic [ref=e239]: "06"
+        - generic [ref=e242]:
+          - heading "Billing" [level=3] [ref=e243]
+          - paragraph [ref=e244]: Bills and payments sit next to the care they belong to.
+      - listitem [ref=e245]:
+        - generic [ref=e246]: "07"
+        - generic [ref=e250]:
+          - heading "Notifications" [level=3] [ref=e251]
+          - paragraph [ref=e252]: Care coordination alerts reach the right role at the right time.
+      - listitem [ref=e253]:
+        - generic [ref=e254]: "08"
+        - generic [ref=e258]:
+          - heading "Global search" [level=3] [ref=e259]
+          - paragraph [ref=e260]: Jump to any feature in your portal from one command bar.
+      - listitem [ref=e261]:
+        - generic [ref=e262]: "09"
+        - generic [ref=e267]:
+          - heading "Ten languages" [level=3] [ref=e268]
+          - paragraph [ref=e269]: The whole interface switches instantly, with no page reload.
+      - listitem [ref=e270]:
+        - generic [ref=e271]: "10"
+        - generic [ref=e277]:
+          - heading "Emergency workflows" [level=3] [ref=e278]
+          - paragraph [ref=e279]: A safety overlay surfaces the essentials when it matters most.
+  - generic [ref=e282]:
+    - generic [ref=e284]:
+      - paragraph [ref=e285]: The patient journey
+      - heading "From first sign-in to continued care." [level=2] [ref=e286]
+      - paragraph [ref=e287]: The same record travels with the patient through every step of the workflow.
+    - list [ref=e288]:
+      - listitem [ref=e289]:
+        - paragraph [ref=e291]: Step 01
+        - heading "Register or sign in" [level=3] [ref=e292]
+        - paragraph [ref=e293]: Create an account for your role, or return to your restored session.
+      - listitem [ref=e294]:
+        - paragraph [ref=e296]: Step 02
+        - heading "Load the role profile" [level=3] [ref=e297]
+        - paragraph [ref=e298]: The platform opens the portal that matches your role and permissions.
+      - listitem [ref=e299]:
+        - paragraph [ref=e301]: Step 03
+        - heading "Verify health identity" [level=3] [ref=e302]
+        - paragraph [ref=e303]: A Health ID and QR confirm who the patient is without exposing the whole record.
+      - listitem [ref=e304]:
+        - paragraph [ref=e306]: Step 04
+        - heading "Select hospital, doctor and appointment" [level=3] [ref=e307]
+        - paragraph [ref=e308]: Choose where and with whom care will happen.
+      - listitem [ref=e309]:
+        - paragraph [ref=e311]: Step 05
+        - heading "Consultation and care activity" [level=3] [ref=e312]
+        - paragraph [ref=e313]: Doctors and caretakers act on the same up-to-date picture.
+      - listitem [ref=e314]:
+        - paragraph [ref=e316]: Step 06
+        - heading "Update vitals, cases, medicines and reports" [level=3] [ref=e317]
+        - paragraph [ref=e318]: Every change is written to the patient record.
+      - listitem [ref=e319]:
+        - paragraph [ref=e321]: Step 07
+        - heading "Continue authorized care" [level=3] [ref=e322]
+        - paragraph [ref=e323]: The connected timeline carries the history to the next provider.
+  - generic [ref=e326]:
+    - generic [ref=e328]:
+      - generic [ref=e329]:
+        - generic [ref=e330]:
+          - img "MED ALLIANCE" [ref=e331]
+          - generic [ref=e335]:
+            - generic [ref=e336]: MED ALLIANCE
+            - generic [ref=e337]: Health ID
+        - generic [ref=e338]: Sample
+      - generic [ref=e346]:
+        - generic [ref=e347]:
+          - term [ref=e348]: Holder
+          - definition [ref=e349]: Sample Patient
+        - generic [ref=e350]:
+          - term [ref=e351]: ID
+          - definition [ref=e352]: MHD-SAMPLE
+    - generic [ref=e353]:
+      - generic [ref=e354]:
+        - paragraph [ref=e355]: Health identity
+        - heading "One identity that follows the patient." [level=2] [ref=e356]
+        - paragraph [ref=e357]: Each patient holds a Health ID and a Health QR. A doctor or hospital scans it to confirm identity and open the connected record.
+      - list [ref=e358]:
+        - listitem [ref=e359]: QR codes carry identifiers and tokens, never the complete medical record.
+        - listitem [ref=e363]: "Verification is consent-aware: access is focused on the care role."
+        - listitem [ref=e367]: Doctors verify patients before they record vitals, diagnoses or prescriptions.
+  - generic [ref=e372]:
+    - img "A doctor explaining diagnostic imaging to a colleague" [ref=e374]
+    - generic [ref=e376]:
+      - generic [ref=e377]:
+        - paragraph [ref=e378]: Appointments & consultation
+        - heading "From booking to follow-up, in one thread." [level=2] [ref=e379]
+        - paragraph [ref=e380]: Patients choose a hospital, a doctor and a time. The consultation then writes back to the same record.
+      - list [ref=e381]:
+        - listitem [ref=e382]: Patients book appointments and see their queue number.
+        - listitem [ref=e387]: Doctors manage appointments, record vitals and write case notes.
+        - listitem [ref=e392]: Prescriptions, results and follow-ups return to the patient timeline.
+      - button "Book as a patient" [ref=e396] [cursor=pointer]
+  - generic [ref=e400]:
+    - generic [ref=e401]:
+      - paragraph [ref=e402]: Platform technology
+      - heading "Connected by design, built on proven infrastructure." [level=2] [ref=e403]
+    - generic [ref=e404]:
+      - generic [ref=e405]:
+        - term [ref=e406]: Interface
+        - definition [ref=e407]: React 19, TypeScript, Vite and Tailwind CSS 4
+      - generic [ref=e408]:
+        - term [ref=e409]: Identity
+        - definition [ref=e410]: Firebase Authentication with role validation and session restoration
+      - generic [ref=e411]:
+        - term [ref=e412]: Records
+        - definition [ref=e413]: Cloud Firestore for profiles, cases, medicines, reports, appointments and activity
+      - generic [ref=e414]:
+        - term [ref=e415]: Verification
+        - definition [ref=e416]: QR codes built on identifiers and tokens; optional prototype fingerprint sign-in
+      - generic [ref=e417]:
+        - term [ref=e418]: Maps & access
+        - definition [ref=e419]: Leaflet maps for finding doctors; a ten-language interface
+    - paragraph [ref=e420]: MED ALLIANCE is a prototype. It does not provide medical advice and is not a certified clinical information system. It should not hold real patient data until production security rules, encryption, consent management, audit logging and regulatory review are in place.
+  - generic [ref=e422]:
+    - paragraph [ref=e423]: Begin
+    - heading [level=2] [ref=e424]:
+      - text: One health ID,
+      - emphasis [ref=e425]: lifelong safety
+    - paragraph [ref=e426]: Create your Health ID, or explore any portal with a demo account.
+    - generic [ref=e427]:
+      - button "Get Started" [ref=e428] [cursor=pointer]
+      - button "Try the patient demo" [ref=e431] [cursor=pointer]
+  - contentinfo [ref=e432]:
+    - generic [ref=e433]:
+      - generic [ref=e434]:
+        - generic [ref=e435]:
+          - generic [ref=e436]:
+            - img "MED ALLIANCE" [ref=e437]
+            - generic [ref=e441]: MED ALLIANCE
+          - generic [ref=e442]: Internationally Digitalised HealthCare Network
+        - paragraph [ref=e443]: One health ID, lifelong safety
+        - link "unitedmadication@gmail.com" [ref=e444] [cursor=pointer]:
+          - /url: mailto:unitedmadication@gmail.com
+      - navigation "Platform" [ref=e448]:
+        - paragraph [ref=e449]: Platform
+        - list [ref=e450]:
+          - listitem [ref=e451]:
+            - link "About" [ref=e452] [cursor=pointer]:
+              - /url: "#about"
+          - listitem [ref=e453]:
+            - link "Capabilities" [ref=e454] [cursor=pointer]:
+              - /url: "#capabilities"
+          - listitem [ref=e455]:
+            - link "Patient journey" [ref=e456] [cursor=pointer]:
+              - /url: "#journey"
+          - listitem [ref=e457]:
+            - link "Health identity" [ref=e458] [cursor=pointer]:
+              - /url: "#identity"
+          - listitem [ref=e459]:
+            - link "Technology" [ref=e460] [cursor=pointer]:
+              - /url: "#technology"
+      - navigation "Portals" [ref=e461]:
+        - paragraph [ref=e462]: Portals
+        - list [ref=e463]:
+          - listitem [ref=e464]:
+            - button "Patient" [ref=e465] [cursor=pointer]
+          - listitem [ref=e466]:
+            - button "Caretaker" [ref=e467] [cursor=pointer]
+          - listitem [ref=e468]:
+            - button "Doctor" [ref=e469] [cursor=pointer]
+          - listitem [ref=e470]:
+            - button "Hospital" [ref=e471] [cursor=pointer]
+          - listitem [ref=e472]:
+            - button "Government Admin" [ref=e473] [cursor=pointer]
+      - navigation "Legal" [ref=e474]:
+        - paragraph [ref=e475]: Company
+        - list [ref=e476]:
+          - listitem [ref=e477]:
+            - button "About" [ref=e478] [cursor=pointer]
+          - listitem [ref=e479]:
+            - link "Contact" [ref=e480] [cursor=pointer]:
+              - /url: "#contact"
+          - listitem [ref=e481]:
+            - button "Security" [ref=e482] [cursor=pointer]
+          - listitem [ref=e483]:
+            - button "Privacy Policy" [ref=e484] [cursor=pointer]
+          - listitem [ref=e485]:
+            - button "Terms and Conditions" [ref=e486] [cursor=pointer]
+    - paragraph [ref=e488]: © 2026 MED ALLIANCE in Cooperation · Team NightBerrieZ · Prototype, not for real patient data.

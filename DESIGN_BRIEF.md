@@ -1,4 +1,4 @@
-# DESIGN_BRIEF — MED ALLIANCE · Obsidian Gold
+# DESIGN_BRIEF — United Medication · Obsidian Gold
 
 ## Direction
 An editorial, restrained healthcare technology identity. Obsidian frames the brand (hero, navigation, sidebar, footer). Ivory and white carry every reading surface. Antique gold is the single accent: the primary action, the active navigation marker, hairline rules and brand detail. Champagne is gold's highlight on dark.
