@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bell, CheckCheck, X, Loader2, Sparkles } from 'lucide-react';
 import { collection, doc, getDoc, onSnapshot, query, where } from 'firebase/firestore';
 import { db, auth } from '../../firebase';
-import { clearNotification, markNotifRead } from '../../lib/fs';
+import { clearNotification, markNotifRead, notifTarget } from '../../lib/fs';
 import { fmtDT } from '../../lib/format';
 import type { Notif } from '../../lib/types';
 
@@ -24,7 +24,7 @@ export default function NotificationsTab() {
 
   const open = (n: Notif) => {
     if (!n.read) markNotifRead(n.id);
-    window.dispatchEvent(new CustomEvent('mhd:navigate', { detail: n.navTarget || 'notifs' }));
+    window.dispatchEvent(new CustomEvent('mhd:navigate', { detail: notifTarget(n) }));
   };
   const clear = (id: string) => { clearNotification(id).catch(() => undefined); };
   const markAll = () => { (notifs || []).filter((n) => !n.read).forEach((n) => markNotifRead(n.id)); };

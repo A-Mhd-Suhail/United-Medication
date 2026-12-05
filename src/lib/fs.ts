@@ -64,3 +64,22 @@ export const markNotifRead = (id: string) => updateDoc(doc(db, 'notifications', 
 export const clearNotification = (id: string) => deleteDoc(doc(db, 'notifications', id));
 
 export const serverNow = () => serverTimestamp();
+
+/** Where a notification should open. Older notifications have no target, so fall back to what the title says. */
+export function notifTarget(n: { navTarget?: string | null; title?: string }): string {
+  if (n.navTarget) return n.navTarget;
+  const t = (n.title || '').toLowerCase();
+  if (/you missed/.test(t)) return 'reminders';
+  if (/missed medicine/.test(t)) return 'medicines';
+  if (/reminder/.test(t)) return 'reminders';
+  if (/message/.test(t)) return 'messages';
+  if (/appointment/.test(t)) return 'appointments';
+  if (/affiliation|join request/.test(t)) return 'myhospitals';
+  if (/caretaker/.test(t)) return 'caretaker';
+  if (/case/.test(t)) return 'cases';
+  if (/medicine/.test(t)) return 'medicines';
+  if (/vitals/.test(t)) return 'tracking';
+  if (/bill/.test(t)) return 'billing';
+  if (/result|document|report/.test(t)) return 'results';
+  return 'notifs';
+}

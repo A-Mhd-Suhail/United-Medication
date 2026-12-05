@@ -3,7 +3,7 @@ import { Bell } from 'lucide-react';
 import { collection, doc, getDoc, onSnapshot, query, where } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from '../firebase';
-import { markNotifRead } from '../lib/fs';
+import { markNotifRead, notifTarget } from '../lib/fs';
 import { alarm } from '../lib/sound';
 import { fmtDT } from '../lib/format';
 import type { Notif } from '../lib/types';
@@ -59,7 +59,7 @@ export default function NotificationBell({ onOpen }: { onOpen: () => void }) {
   const go = (n: Notif) => {
     setOpen(false);
     if (!n.read) markNotifRead(n.id).catch(() => undefined);
-    window.dispatchEvent(new CustomEvent('mhd:navigate', { detail: n.navTarget || 'notifs' }));
+    window.dispatchEvent(new CustomEvent('mhd:navigate', { detail: notifTarget(n) }));
   };
 
   return (

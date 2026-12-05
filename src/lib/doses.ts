@@ -9,11 +9,11 @@ import { db } from '../firebase';
 import type { DoseLog, Medicine } from './types';
 import { notify } from './fs';
 
-/** Each reminder waits 5 minutes for "done". The patient may snooze up to 3 times (2 minutes each);
+/** Each reminder waits 5 minutes for "done". The patient may snooze up to 2 times (1 minute each);
  * after the last window passes the dose counts as missed and the caretaker is told. */
 export const GRACE_MS = 5 * 60_000;
-export const SNOOZE_MS = 2 * 60_000;
-export const MAX_SNOOZES = 3;
+export const SNOOZE_MS = 60_000;
+export const MAX_SNOOZES = 2;
 
 export interface Dose {
   id: string; medicineId: string; patientId: string; name: string; dosage: string;
