@@ -18,7 +18,7 @@ type Props = {
   authLoading: boolean;
 };
 
-const EMAIL = 'unitedmadication@gmail.com';
+const EMAIL = 'unitedmedication@gmail.com';
 
 const INFO_BASE: Pick<Record<InfoKey, { title: string; icon: typeof Info; body: string[] }>, 'about' | 'security'> = {
   about: {
@@ -48,7 +48,7 @@ const PRIVACY_TERMS: Partial<Record<InfoKey, { title: string; icon: typeof Info;
       'United Medication is a prototype. Please do not enter real patient data. Demo accounts hold sample data only.',
       'What the platform stores: the profile you provide at registration, and the records created through care activity (appointments, cases, medicines, reports, bills, notifications and access logs), held in Firebase Authentication and Cloud Firestore.',
       'Access is role-based: patients see their own records; doctors, hospitals and administrators see what their role allows. Health QR codes carry identifiers and tokens, not the full medical record.',
-      'Questions or requests about data: unitedmadication@gmail.com. A production release would require a legally reviewed policy.',
+      'Questions or requests about data: unitedmedication@gmail.com. A production release would require a legally reviewed policy.',
     ],
   },
   terms: {
