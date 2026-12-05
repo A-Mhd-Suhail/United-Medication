@@ -3,8 +3,11 @@ import { PortalLoading } from './components/PortalShell';
 import { useSession } from './auth/session';
 import LandingPage from './landing/LandingPage';
 import AuthScreen from './auth/AuthScreen';
+import { medicalIdTokenFromHash } from './lib/medicalId';
 
 // Each portal is its own chunk: visitors only download the one they open.
+const MedicalIdPage = lazy(() => import('./pages/MedicalIdPage'));
+
 const DASHBOARDS = {
   patient: lazy(() => import('./dashboards/PatientDashboard')),
   caretaker: lazy(() => import('./dashboards/CaretakerDashboard')),
@@ -15,6 +18,10 @@ const DASHBOARDS = {
 
 export default function App() {
   const s = useSession();
+
+  // A scanned medical-ID QR opens a public read-only page: no login, no database.
+  const idToken = medicalIdTokenFromHash(window.location.hash);
+  if (idToken) return <Suspense fallback={null}><MedicalIdPage token={idToken} /></Suspense>;
 
   if (!s.authReady) return <div className="flex min-h-screen items-center justify-center bg-black"><PortalLoading label="Loading…" /></div>;
 

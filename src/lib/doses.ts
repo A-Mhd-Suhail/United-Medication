@@ -112,8 +112,8 @@ export async function escalateMissed(d: DoseView, patientName: string, caretaker
     return true;
   });
   if (won) {
-    await notify(caretakerId, 'Missed medicine', `${patientName} did not take ${d.name} (${fmtTime(d.time)}). Snoozed ${d.snoozes} time${d.snoozes === 1 ? '' : 's'}.`, 'medicines');
-    await notify(d.patientId, 'You missed your medicine', `You did not take ${d.name} (${fmtTime(d.time)}). Your caretaker has been informed. Please take it now.`, 'reminders');
+    await notify(caretakerId, 'Missed medicine', `${patientName} did not take ${d.name}. Snoozed ${d.snoozes} time${d.snoozes === 1 ? '' : 's'}.`, 'medicines');
+    await notify(d.patientId, 'You missed your medicine', `You did not take ${d.name}. Your caretaker has been informed. Please take it now.`, 'reminders');
   }
   return won;
 }

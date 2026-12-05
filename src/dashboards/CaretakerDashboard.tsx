@@ -9,7 +9,7 @@ import type { Appointment, Medicine, MhdUser } from '../lib/types';
 import { todayStr, telLink } from '../lib/format';
 import { notify } from '../lib/fs';
 import { useDoses } from '../lib/useDoses';
-import { escalateMissed, fmtTime, markDoseTaken, systemNotify, type DoseView } from '../lib/doses';
+import { MAX_SNOOZES, escalateMissed, markDoseTaken, systemNotify, type DoseView } from '../lib/doses';
 import { toast } from '../components/Toaster';
 import { alarm } from '../lib/sound';
 import ChatPanel from '../components/ChatPanel';
@@ -91,13 +91,24 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
   const { doses: allDoses, now } = useDoses(watched.map((p) => p.id));
   const nameOf = (id: string) => patients.find((p) => p.id === id)?.name || 'Patient';
   const missedDoses = allDoses.filter((d) => d.state === 'missed');
+  // doses the patient has snoozed (and not yet taken) or missed: shown on the dashboard with a call option
+  const alertDoses = allDoses.filter((d) => d.state !== 'taken' && (d.state === 'missed' || d.snoozes > 0));
+  const warned = useRef(new Set<string>());
+  useEffect(() => {
+    for (const d of allDoses) {
+      if (d.state === 'taken' || d.snoozes < MAX_SNOOZES || d.state === 'missed' || warned.current.has(d.id)) continue;
+      warned.current.add(d.id);
+      const msg = `${nameOf(d.patientId)} snoozed ${d.name} ${d.snoozes} times. Call them now.`;
+      toast(msg, 'err'); alarm(); systemNotify('Snoozed again', msg);
+    }
+  }, [allDoses.map((d) => `${d.id}:${d.snoozes}:${d.state}`).join(',')]);
   const alerted = useRef(new Set<string>());
   useEffect(() => {
     if (!me?.id) return;
     for (const d of missedDoses) {
       if (alerted.current.has(d.id) || now - d.deadline > 2 * 3600_000) continue;
       alerted.current.add(d.id);
-      const msg = `${nameOf(d.patientId)} missed ${d.name} (${fmtTime(d.time)})`;
+      const msg = `${nameOf(d.patientId)} did not take ${d.name}`;
       if (d.log?.escalated) continue; // already announced (notification exists); the list below still shows it
       escalateMissed(d, nameOf(d.patientId), me.id).then((won) => { if (won) { toast(msg, 'err'); alarm(); systemNotify('Missed medicine', msg); } }).catch(() => alerted.current.delete(d.id));
     }
@@ -168,25 +179,32 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                       <option key={`${p.id}-${i}`} value={p.id}>{p.name} · {p.healthId || p.id.slice(0, 8)}</option>
                     ))}
                   </select>
+                  {selected && <div className="ml-auto flex items-center gap-2"><ReachButtons patient={selected} onMessage={() => setPage('chat')} always /></div>}
                 </div>
               )}
 
-              {page !== 'myinfo' && page !== 'notifications' && missedDoses.length > 0 && (
-                <section className="rounded-2xl border border-danger-bd bg-danger-bg p-5" role="alert">
-                  <h2 className="text-base font-bold text-danger">Missed medicine today ({missedDoses.length})</h2>
-                  <div className="mt-3 divide-y divide-danger-bd/50">
-                    {missedDoses.map((d) => (
-                      <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
-                        <span className="text-ink"><b>{nameOf(d.patientId)}</b> did not take <b>{d.name}</b> due at {fmtTime(d.time)} · snoozed {d.snoozes} time{d.snoozes === 1 ? '' : 's'}</span>
-                        <span className="flex items-center gap-2">
-                          {telLink(patients.find((p) => p.id === d.patientId)?.phone) && (
-                            <a href={telLink(patients.find((p) => p.id === d.patientId)?.phone) || '#'} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-on-primary hover:bg-primary-d"><Phone className="h-3.5 w-3.5" /> Call patient</a>
+              {page !== 'myinfo' && page !== 'notifications' && alertDoses.length > 0 && (
+                <section className="space-y-3" role="alert">
+                  {alertDoses.map((d) => {
+                    const pt = patients.find((p) => p.id === d.patientId);
+                    const hard = d.state === 'missed' || d.snoozes >= MAX_SNOOZES;
+                    return (
+                      <div key={d.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${hard ? 'border-danger-bd bg-danger-bg' : 'border-warn-bd bg-warn-bg'}`}>
+                        <div className="min-w-0">
+                          <p className="text-sm text-ink"><b>{pt?.name || 'Patient'}</b> · {d.name}</p>
+                          <p className={`mt-0.5 text-[13px] font-bold ${hard ? 'text-danger' : 'text-warn-d'}`}>
+                            {d.state === 'missed' ? `Not taken · snoozed ${d.snoozes} time${d.snoozes === 1 ? '' : 's'}` : `Snoozed ${d.snoozes} time${d.snoozes === 1 ? '' : 's'}`}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {hard && <ReachButtons patient={pt} onMessage={() => { setSelectedId(d.patientId); setPage('chat'); }} />}
+                          {d.state === 'missed' && (
+                            <button onClick={() => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>
                           )}
-                        <button onClick={() => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>
-                        </span>
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </section>
               )}
 
@@ -307,6 +325,19 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
 }
 
 
+/** Call and message the patient, available at any time. */
+function ReachButtons({ patient, onMessage, always }: { patient?: MhdUser; onMessage: () => void; always?: boolean }) {
+  const tel = telLink(patient?.phone);
+  return (
+    <>
+      {tel
+        ? <a href={tel} className="inline-flex items-center gap-1.5 rounded-xl bg-ok px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90"><Phone className="h-3.5 w-3.5" /> Call patient</a>
+        : always && <span className="text-xs text-muted">No phone number on file</span>}
+      <button onClick={onMessage} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-on-primary shadow-sm hover:bg-primary-d"><MessageSquare className="h-3.5 w-3.5" /> Message</button>
+    </>
+  );
+}
+
 function TodayDoses({ doses }: { doses: DoseView[] }) {
   if (!doses.length) return null;
   const tone = { taken: 'text-ok', missed: 'text-danger', due: 'text-warn-d', snoozed: 'text-warn-d', upcoming: 'text-muted' } as const;
@@ -316,7 +347,7 @@ function TodayDoses({ doses }: { doses: DoseView[] }) {
       <div className="divide-y divide-line">
         {doses.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-            <span className="text-ink"><b>{d.name}</b> · {fmtTime(d.time)}</span>
+            <span className="text-ink"><b>{d.name}</b></span>
             <span className="flex items-center gap-3 text-xs">
               <span className="text-muted">Snoozed {d.snoozes} time{d.snoozes === 1 ? '' : 's'}</span>
               <b className={`uppercase tracking-wider ${tone[d.state]}`}>{d.state}</b>
