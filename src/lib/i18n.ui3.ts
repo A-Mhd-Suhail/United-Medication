@@ -321,6 +321,7 @@ export const UI3: Record<string, [string, string]> = {
   'No messages yet. Say hello.': ['இன்னும் செய்திகள் இல்லை. வணக்கம் சொல்லுங்கள்.', 'ఇంకా సందేశాలు లేవు. హలో చెప్పండి.'],
   "Today's doses and snoozes": ['இன்றைய டோஸ்களும் தள்ளிவைப்புகளும்', 'నేటి డోస్\u200cలు, వాయిదాలు'],
   'No phone number on file': ['தொலைபேசி எண் இல்லை', 'ఫోన్ నంబర్ లేదు'],
+  'Missed. Only your caretaker can mark this as taken.': ['தவறிவிட்டது. உங்கள் பராமரிப்பாளர் மட்டுமே எடுத்ததாக குறிக்க முடியும்.', 'మిస్ అయింది. మీ సంరక్షకుడు మాత్రమే తీసుకున్నట్లు గుర్తించగలరు.'],
 };
 
 /** Phrases with variable parts. `{0}`, `{1}` stand for names, numbers or dates and are copied through unchanged. */

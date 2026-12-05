@@ -20,7 +20,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
   };
   const done = async (id: string) => {
     const d = doses.find((x) => x.id === id);
-    if (!d) return;
+    if (!d || (d.state === 'missed' && caretaker)) return;
     setBusyId(id);
     try { await markDoseTaken(d, patientData.name); toast('Marked as taken'); }
     catch { toast('Could not save. Try again.', 'err'); }
@@ -93,7 +93,10 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
                       <BellOff className="h-4 w-4" /> {`Snooze · ${MAX_SNOOZES - d.snoozes} left`}
                     </button>
                   )}
-                  {d.state !== 'taken' && (
+                  {d.state === 'missed' && caretaker && (
+                    <span className="max-w-[210px] text-right text-[11.5px] leading-snug text-muted">Missed. Only your caretaker can mark this as taken.</span>
+                  )}
+                  {d.state !== 'taken' && !(d.state === 'missed' && caretaker) && (
                     <button onClick={() => done(d.id)} disabled={busyId === d.id}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-on-primary hover:bg-primary-d disabled:opacity-60">
                       <Check className="h-4 w-4" /> Mark as done
