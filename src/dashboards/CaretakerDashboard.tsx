@@ -340,18 +340,19 @@ function ReachButtons({ patient, onMessage, always }: { patient?: MhdUser; onMes
 
 function TodayDoses({ doses }: { doses: DoseView[] }) {
   if (!doses.length) return null;
-  const tone = { taken: 'text-ok', missed: 'text-danger', due: 'text-warn-d', snoozed: 'text-warn-d', upcoming: 'text-muted' } as const;
+  // The caretaker sees only: Snoozed 1 time, Snoozed 2 times, Missed (or Taken). Never "due" or a time.
+  const label = (d: DoseView) => d.state === 'taken' ? 'Taken'
+    : d.state === 'missed' ? 'Missed'
+      : d.snoozes > 0 ? `Snoozed ${d.snoozes} time${d.snoozes === 1 ? '' : 's'}` : 'Pending';
+  const tone = (d: DoseView) => d.state === 'taken' ? 'text-ok' : d.state === 'missed' ? 'text-danger' : d.snoozes > 0 ? 'text-warn-d' : 'text-muted';
   return (
     <section className="bg-surface border border-line rounded-2xl p-6 shadow-xs">
-      <h3 className="font-bold text-ink text-base mb-3">Today&apos;s doses and snoozes</h3>
+      <h3 className="font-bold text-ink text-base mb-3">Today&apos;s doses</h3>
       <div className="divide-y divide-line">
         {doses.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
             <span className="text-ink"><b>{d.name}</b></span>
-            <span className="flex items-center gap-3 text-xs">
-              <span className="text-muted">Snoozed {d.snoozes} time{d.snoozes === 1 ? '' : 's'}</span>
-              <b className={`uppercase tracking-wider ${tone[d.state]}`}>{d.state}</b>
-            </span>
+            <b className={`text-xs uppercase tracking-wider ${tone(d)}`}>{label(d)}</b>
           </div>
         ))}
       </div>

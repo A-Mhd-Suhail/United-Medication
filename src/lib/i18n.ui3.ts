@@ -322,6 +322,7 @@ export const UI3: Record<string, [string, string]> = {
   "Today's doses and snoozes": ['இன்றைய டோஸ்களும் தள்ளிவைப்புகளும்', 'నేటి డోస్\u200cలు, వాయిదాలు'],
   'No phone number on file': ['தொலைபேசி எண் இல்லை', 'ఫోన్ నంబర్ లేదు'],
   'Missed. Only your caretaker can mark this as taken.': ['தவறிவிட்டது. உங்கள் பராமரிப்பாளர் மட்டுமே எடுத்ததாக குறிக்க முடியும்.', 'మిస్ అయింది. మీ సంరక్షకుడు మాత్రమే తీసుకున్నట్లు గుర్తించగలరు.'],
+  "Today's doses": ['இன்றைய டோஸ்கள்', 'నేటి డోస్‌లు'],
 };
 
 /** Phrases with variable parts. `{0}`, `{1}` stand for names, numbers or dates and are copied through unchanged. */
