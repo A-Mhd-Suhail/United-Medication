@@ -37,7 +37,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
   };
 
   if (loading) return <div className="max-w-[1120px]"><Loading /></div>;
-  const left = doses.filter((d) => d.state === 'upcoming' || d.state === 'due').length;
+  const left = doses.filter((d) => d.state === 'upcoming' || d.state === 'due' || d.state === 'snoozed').length;
   const missed = doses.filter((d) => d.state === 'missed').length;
 
   return (

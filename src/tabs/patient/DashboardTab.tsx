@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import type { Appointment, Medicine, MhdUser, ReportDoc } from '../../lib/types';
 import { t } from '../../lib/i18n';
+import { fmtTime } from '../../lib/doses';
 import { greetKey, fmtD, fmtDT, schedTimeFromDosage, timeToMin } from '../../lib/format';
 import { istMinutes, istToday } from '../../lib/voiceParse';
 import { bind } from '../bind';
@@ -40,7 +41,7 @@ export default function DashboardTab({ me, go }: { me: MhdUser; go: (tab: string
   const doses = useMemo(() => (meds || [])
     .filter((m) => m.active !== false)
     .map((m) => {
-      const at = schedTimeFromDosage(m.dosage || '');
+      const at = m.times?.length ? fmtTime(m.times[0]).padStart(8, '0') : schedTimeFromDosage(m.dosage || '');
       const taken = !!m.takenDates?.[today];
       return { m, at, taken, overdue: !taken && timeToMin(at) < nowMin };
     })

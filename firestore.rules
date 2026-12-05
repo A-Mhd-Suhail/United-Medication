@@ -58,7 +58,8 @@ service cloud.firestore {
     // ---------- records owned by a patient ----------
     match /{coll}/{docId} {
       allow read: if signedIn() && coll in ['cases', 'medicines', 'appointments', 'timeline', 'bills', 'reports', 'vitals', 'activity', 'accessLog', 'doseLogs']
-        && (resource.data.get('patientId', '') == uid() || isStaff() || isCaretaker());
+        // a missing document reads as empty (needed for the dose-escalation transaction)
+        && (resource == null || resource.data.get('patientId', '') == uid() || isStaff() || isCaretaker());
       allow create: if signedIn() && coll in ['cases', 'medicines', 'appointments', 'timeline', 'bills', 'reports', 'vitals', 'activity', 'accessLog', 'doseLogs']
         && (request.resource.data.get('patientId', '') == uid() || isStaff() || isCaretaker());
       allow update, delete: if signedIn() && coll in ['cases', 'medicines', 'appointments', 'timeline', 'bills', 'reports', 'vitals', 'activity', 'accessLog', 'doseLogs']
