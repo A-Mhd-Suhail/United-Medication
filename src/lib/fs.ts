@@ -54,7 +54,9 @@ export async function sendChatMessage(
     from: me.id, fromRole: me.role, text, at: Date.now(),
   });
   const label = me.role === 'doctor' ? 'Dr. ' + me.name : me.name;
-  await notify(otherId, 'New message', `${label}: ${text.slice(0, 80)}`, 'messages');
+  // the recipient's page for this chat: caretaker -> Messages, patient -> My Caretaker or My Doctors, doctor -> Messages
+  const target = otherRole === 'caretaker' ? 'chat' : otherRole === 'patient' ? (me.role === 'caretaker' ? 'caretaker' : 'doctors') : 'messages';
+  await notify(otherId, 'New message', `${label}: ${text.slice(0, 80)}`, target);
 }
 
 /** Mark one notification read. */

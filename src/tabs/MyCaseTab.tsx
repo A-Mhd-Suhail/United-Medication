@@ -68,7 +68,7 @@ export default function MyCaseTab({ patientData }: { patientData: MhdUser }) {
         patientId: patientData.id, date: todayStr(), type: 'case', icon: '',
         title: 'New case submitted', description: f.chiefComplaint, createdAt: Date.now(),
       });
-      await notifyRole('doctor', 'New case', `${patientData.name}: ${f.chiefComplaint}`);
+      await notifyRole('doctor', 'New case', `${patientData.name}: ${f.chiefComplaint}`, 'cases');
       setF({}); setAreas([]); setSeverity('Moderate');
       try { localStorage.removeItem(DRAFT_KEY(patientData.id)); } catch { /* ignore */ }
       toast('Case submitted — a doctor will review it');

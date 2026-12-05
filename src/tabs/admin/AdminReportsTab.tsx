@@ -27,7 +27,7 @@ export default function AdminReportsTab({ adminData }: { adminData: MhdUser }) {
   const verify = async (r: ReportDoc) => {
     try {
       await updateDoc(doc(db, 'reports', r.id), { verified: true, verifiedBy: adminData.name, verifiedAt: Date.now() });
-      await notify(r.patientId, 'Document verified', `${r.title} was verified by ${adminData.name}`);
+      await notify(r.patientId, 'Document verified', `${r.title} was verified by ${adminData.name}`, 'results');
       toast('Document verified');
     } catch { toast('Could not verify', 'err'); }
   };

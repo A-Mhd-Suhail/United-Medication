@@ -57,7 +57,7 @@ export default function PatientsTab({ doctorData }: { doctorData: MhdUser }) {
       const assignment = { caretakerId, caretakerName: caretaker.name, doctorId: doctorData.id, doctorName: 'Dr. ' + doctorData.name, status: 'pending' as const, updatedAt: Date.now() };
       await updateDoc(doc(db, 'users', open.id), { caretakerAssignment: assignment });
       await notify(caretakerId, 'Caretaker assignment request', `Dr. ${doctorData.name} asked you to care for ${open.name}. Please review and accept.`, 'patients');
-      await notify(open.id, 'Caretaker assigned for approval', `Dr. ${doctorData.name} proposed ${caretaker.name} as your caretaker.`, 'notifs');
+      await notify(open.id, 'Caretaker assigned for approval', `Dr. ${doctorData.name} proposed ${caretaker.name} as your caretaker.`, 'caretaker');
       setOpen({ ...open, caretakerAssignment: assignment });
       setCaretakerId('');
     } finally { setAssigning(false); }

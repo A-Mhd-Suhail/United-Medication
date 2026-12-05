@@ -271,6 +271,8 @@ export interface DoseLog {
   takenBy?: string;
   /** How many times the patient pressed Snooze (max 3). */
   snoozes?: number;
+  /** Next reminder time after a snooze (2 minutes after pressing it). */
+  snoozedUntil?: number;
   escalated?: boolean;
   escalatedAt?: number;
 }

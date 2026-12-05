@@ -50,7 +50,7 @@ export default function HealthInputTab({ doctorData }: { doctorData: MhdUser }) 
         enteredBy: 'doctor', doctorId: doctorData.id, doctorName: 'Dr. ' + doctorData.name, createdAt: Date.now(),
       });
       await logAccess(p.id, 'Dr. ' + doctorData.name, 'doctor', 'Dr. ' + doctorData.name + ' entered your vitals');
-      await notify(p.id, 'Vitals updated', `Dr. ${doctorData.name} recorded vitals for ${fmtD(f.date)}`);
+      await notify(p.id, 'Vitals updated', `Dr. ${doctorData.name} recorded vitals for ${fmtD(f.date)}`, 'tracking');
       toast('Vitals saved');
       setF({ date: todayStr(), bp: '', temp: '', hr: '', wt: '', sym: '' });
     } catch { toast('Could not save vitals', 'err'); } finally { setBusy(false); }

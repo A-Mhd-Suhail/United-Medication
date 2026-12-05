@@ -60,7 +60,7 @@ export default function UploadResultTab({ adminData }: { adminData: MhdUser }) {
         title: f.title.trim(), description: f.type, createdAt: Date.now(),
       });
       await logAccess(f.patientId, adminData.name, 'hospital', 'Hospital uploaded a result');
-      await notify(f.patientId, 'New result uploaded', `${f.title} (${f.type}) is available in My Results`);
+      await notify(f.patientId, 'New result uploaded', `${f.title} (${f.type}) is available in My Results`, 'results');
       toast('Result uploaded');
       setF({ patientId: '', title: '', type: TYPES[0], date: todayStr(), doctorId: '', note: '' });
       setFileData(null);

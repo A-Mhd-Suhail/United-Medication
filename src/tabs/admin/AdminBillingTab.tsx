@@ -48,7 +48,7 @@ export default function AdminBillingTab({ adminData }: { adminData: MhdUser }) {
         patientId: patient.id, date, type: 'prescription', icon: '',
         title: 'New bill generated', description: `${rupees(total)} · ${adminData.name}`, createdAt: Date.now(),
       });
-      await notify(patient.id, 'New bill', `A bill of ${rupees(total)} was added by ${adminData.name}`);
+      await notify(patient.id, 'New bill', `A bill of ${rupees(total)} was added by ${adminData.name}`, 'billing');
       toast('Bill created');
       setItems([{ label: '', amount: '' }]);
       setPatient(null); setHid('');

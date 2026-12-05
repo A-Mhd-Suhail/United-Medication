@@ -32,11 +32,28 @@ type ShellProps = {
 
 /** Active-tab state that survives language changes. Tabs call `go()` with any
  *  label (translated, English, or a key) and it resolves to a stable nav key. */
+/** Notification targets are written once and read by every portal; each portal has its own tab keys. */
+const TARGETS: Record<string, string[]> = {
+  appointments: ['appts', 'dappts', 'happts', 'appointments'],
+  messages: ['chats', 'chat'],
+  chat: ['chat', 'caretaker', 'chats'],
+  patients: ['patients', 'hpatients'],
+  cases: ['cases', 'hcases'],
+  medicines: ['meds', 'medicines', 'hmeds'],
+  verify: ['verify', 'hmeds'],
+  results: ['results', 'hupload'],
+  billing: ['billing'],
+  doctors: ['doctors', 'hdoctors'],
+  notifications: ['notifs', 'notifications'],
+  notifs: ['notifs', 'notifications'],
+};
+
 export function useTabNav(keys: string[], initial: string, extraAliases: Record<string, string> = {}) {
   const [active, setActive] = useState(initial);
   const joined = keys.join('|');
   const go = useCallback((label: string) => {
-    const hit = extraAliases[label] || matchKey(label, joined.split('|'));
+    const ks = joined.split('|');
+    const hit = extraAliases[label] || matchKey(label, ks) || TARGETS[String(label).toLowerCase()]?.find((k) => ks.includes(k));
     if (hit) setActive(hit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joined]);

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { HeartHandshake, MessageSquare, Phone, Send } from 'lucide-react';
-import { collection, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, deleteField, doc, getDocs, onSnapshot, orderBy, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import type { MhdUser } from '../lib/types';
 import { telLink } from '../lib/format';
-import { ensureThread, sendChatMessage, threadId } from '../lib/fs';
+import { ensureThread, notify, sendChatMessage, threadId } from '../lib/fs';
 import { toast } from '../components/Toaster';
 import { EmptyState, PageHeader } from './common';
 
@@ -15,6 +15,9 @@ export default function MyCaretakerTab({ patientData }: { patientData: MhdUser }
   const [caretaker, setCaretaker] = useState<MhdUser | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState('');
+  const [options, setOptions] = useState<MhdUser[]>([]);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => onSnapshot(doc(db, 'users', patientData.id), (snap) => {
     if (snap.exists()) setPatient({ id: snap.id, ...snap.data() } as MhdUser);
@@ -38,6 +41,32 @@ export default function MyCaretakerTab({ patientData }: { patientData: MhdUser }
     }, () => setMessages([]));
   }, [patient.id, caretaker?.id]);
 
+  const status = patient.caretakerAssignment?.status;
+  const canChoose = !patient.caretakerAssignment || status === 'rejected' || status === 'pending';
+  useEffect(() => {
+    if (!canChoose) return;
+    getDocs(query(collection(db, 'users'), where('role', '==', 'caretaker')))
+      .then((s) => setOptions(s.docs.map((d) => ({ id: d.id, ...d.data() } as MhdUser))))
+      .catch(() => setOptions([]));
+  }, [canChoose]);
+
+  /** The patient picks their own caretaker; the caretaker still has to accept. */
+  const request = async () => {
+    const c = options.find((o) => o.id === pick);
+    if (!c) return;
+    setBusy(true);
+    try {
+      await updateDoc(doc(db, 'users', patient.id), { caretakerAssignment: { caretakerId: c.id, caretakerName: c.name, doctorId: '', doctorName: '', status: 'pending', updatedAt: Date.now() } });
+      await notify(c.id, 'Caretaker request', `${patient.name} chose you as their caretaker. Please review and accept.`, 'patients');
+      toast('Request sent to ' + c.name);
+      setPick('');
+    } catch { toast('Could not send the request', 'err'); } finally { setBusy(false); }
+  };
+  const cancel = async () => {
+    try { await updateDoc(doc(db, 'users', patient.id), { caretakerAssignment: deleteField() }); toast('Caretaker request cancelled'); }
+    catch { toast('Could not cancel', 'err'); }
+  };
+
   const send = async () => {
     if (!caretaker || !text.trim()) return;
     const message = text.trim();
@@ -47,9 +76,24 @@ export default function MyCaretakerTab({ patientData }: { patientData: MhdUser }
   };
 
   return <div className="max-w-[1120px] space-y-6 pb-12">
-    <PageHeader title="My Caretaker" sub="Contact only the caretaker assigned to you by your doctor." />
+    <PageHeader title="My Caretaker" sub="Choose your caretaker or let your doctor assign one, then call or message them here." />
     {!caretaker ? (
-      <EmptyState icon={<HeartHandshake className="w-8 h-8 text-ghost mx-auto" />} title={patient.caretakerAssignment?.status === 'pending' ? 'Caretaker awaiting acceptance' : 'No active caretaker'} sub={patient.caretakerAssignment?.status === 'pending' ? 'Your caretaker will appear here after accepting the assignment.' : 'Your doctor can assign a caretaker to your care plan.'} />
+      <>
+        <EmptyState icon={<HeartHandshake className="w-8 h-8 text-ghost mx-auto" />} title={status === 'pending' ? `Waiting for ${patient.caretakerAssignment?.caretakerName || 'the caretaker'} to accept` : 'No active caretaker'} sub={status === 'pending' ? 'You can change your choice below.' : 'Choose a caretaker yourself, or ask your doctor to assign one.'} />
+        {canChoose && (
+          <section className="bg-surface border border-line rounded-lg p-5">
+            <h3 className="font-semibold mb-3">Choose a caretaker</h3>
+            <div className="flex flex-wrap gap-2">
+              <select value={pick} onChange={(e) => setPick(e.target.value)} className="field !min-h-[40px] !text-[13px] flex-1 min-w-[220px]">
+                <option value="">Select a caretaker</option>
+                {options.map((o) => <option key={o.id} value={o.id}>{o.name}{o.district ? ` · ${o.district}` : ''}</option>)}
+              </select>
+              <button onClick={request} disabled={!pick || busy} className="px-4 h-[40px] rounded-md bg-primary text-on-primary text-[13px] font-medium disabled:opacity-60">Send request</button>
+              {status === 'pending' && <button onClick={cancel} className="px-4 h-[40px] rounded-md border border-line text-[13px] text-muted">Cancel request</button>}
+            </div>
+          </section>
+        )}
+      </>
     ) : <>
       <section className="bg-surface border border-line rounded-lg p-5">
         <div className="flex items-center gap-3">

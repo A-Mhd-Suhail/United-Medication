@@ -117,7 +117,7 @@ export default function CasesTab({ doctorData }: { doctorData: MhdUser }) {
         });
       }
       await logAccess(open.patientId, 'Dr. ' + doctorData.name, 'doctor', 'Dr. ' + doctorData.name + ' reviewed your case');
-      await notify(open.patientId, 'Case reviewed', `Dr. ${doctorData.name} reviewed your case "${open.chiefComplaint}"`);
+      await notify(open.patientId, 'Case reviewed', `Dr. ${doctorData.name} reviewed your case "${open.chiefComplaint}"`, 'mycase');
       toast('Review submitted');
       setOpen(null);
       setNotes({ doctorNotes: '', observations: '', tests: '', fee: '', followupDays: '' });

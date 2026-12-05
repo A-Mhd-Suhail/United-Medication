@@ -30,7 +30,7 @@ export default function VerifyTab({ doctorData }: { doctorData: MhdUser }) {
   const verify = async (m: Medicine) => {
     try {
       await updateDoc(doc(db, 'medicines', m.id), { verified: true, verifiedBy: 'Dr. ' + doctorData.name, verifiedAt: Date.now() });
-      await notify(m.patientId, 'Medicine verified', `${m.name} was verified by Dr. ${doctorData.name}`);
+      await notify(m.patientId, 'Medicine verified', `${m.name} was verified by Dr. ${doctorData.name}`, 'meds');
       toast(`${m.name} verified`);
     } catch { toast('Could not verify', 'err'); }
   };

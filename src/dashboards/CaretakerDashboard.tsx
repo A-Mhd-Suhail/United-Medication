@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, Bell, Calendar, Check, LayoutDashboard, Phone, Pill, UserCircle, UserRound, Users,
+  Activity, Bell, Calendar, Check, ClipboardList, LayoutDashboard, MessageSquare, Phone, Pill, UserCircle, UserRound, Users,
 } from 'lucide-react';
 import { collection, doc, getDoc, onSnapshot, query, where, updateDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
@@ -9,18 +9,23 @@ import type { Appointment, Medicine, MhdUser } from '../lib/types';
 import { todayStr, telLink } from '../lib/format';
 import { notify } from '../lib/fs';
 import { useDoses } from '../lib/useDoses';
-import { beep, escalateMissed, fmtTime, markDoseTaken, systemNotify } from '../lib/doses';
+import { escalateMissed, fmtTime, markDoseTaken, systemNotify, type DoseView } from '../lib/doses';
 import { toast } from '../components/Toaster';
+import { alarm } from '../lib/sound';
+import ChatPanel from '../components/ChatPanel';
+import PatientDetails from '../tabs/caretaker/PatientDetails';
 import NotificationsTab from '../tabs/shared/NotificationsTab';
 import SettingsTab from '../tabs/shared/SettingsTab';
 import PortalShell, { PortalLoading, useTabNav, type NavItem } from '../components/PortalShell';
 import NotificationBell from '../components/NotificationBell';
 
-type Page = 'overview' | 'patients' | 'medicines' | 'appointments' | 'activity' | 'notifications' | 'myinfo';
+type Page = 'overview' | 'patients' | 'details' | 'chat' | 'medicines' | 'appointments' | 'activity' | 'notifications' | 'myinfo';
 
 const NAV: NavItem[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Care' },
   { key: 'patients', label: 'All Patients', icon: Users, group: 'Care' },
+  { key: 'details', label: 'Patient Details', icon: ClipboardList, group: 'Care' },
+  { key: 'chat', label: 'Messages', icon: MessageSquare, group: 'Care' },
   { key: 'medicines', label: 'Medicine Monitor', icon: Pill, group: 'Care' },
   { key: 'appointments', label: 'Appointments', icon: Calendar, group: 'Care' },
   { key: 'activity', label: 'Care Activities', icon: Activity, group: 'Care' },
@@ -94,7 +99,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
       alerted.current.add(d.id);
       const msg = `${nameOf(d.patientId)} missed ${d.name} (${fmtTime(d.time)})`;
       if (d.log?.escalated) continue; // already announced (notification exists); the list below still shows it
-      escalateMissed(d, nameOf(d.patientId), me.id).then((won) => { if (won) { toast(msg, 'err'); beep(); systemNotify('Missed medicine', msg); } }).catch(() => alerted.current.delete(d.id));
+      escalateMissed(d, nameOf(d.patientId), me.id).then((won) => { if (won) { toast(msg, 'err'); alarm(); systemNotify('Missed medicine', msg); } }).catch(() => alerted.current.delete(d.id));
     }
   }, [missedDoses.map((d) => d.id).join(','), me?.id]);
   const today = todayStr();
@@ -172,7 +177,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                   <div className="mt-3 divide-y divide-danger-bd/50">
                     {missedDoses.map((d) => (
                       <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
-                        <span className="text-ink"><b>{nameOf(d.patientId)}</b> did not take <b>{d.name}</b> due at {fmtTime(d.time)}</span>
+                        <span className="text-ink"><b>{nameOf(d.patientId)}</b> did not take <b>{d.name}</b> due at {fmtTime(d.time)} · snoozed {d.snoozes} time{d.snoozes === 1 ? '' : 's'}</span>
                         <span className="flex items-center gap-2">
                           {telLink(patients.find((p) => p.id === d.patientId)?.phone) && (
                             <a href={telLink(patients.find((p) => p.id === d.patientId)?.phone) || '#'} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-on-primary hover:bg-primary-d"><Phone className="h-3.5 w-3.5" /> Call patient</a>
@@ -194,6 +199,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                     <Card icon={<Check className="w-5 h-5" />} n={patientMeds.filter((m) => m.takenDates?.[today]).length} label="Taken Today" />
                   </div>
                   <PatientPanel selected={selected} meds={patientMeds} appointments={patientAppts} mark={mark} respond={respondToAssignment} />
+                  <TodayDoses doses={allDoses.filter((d) => d.patientId === selectedId)} />
                 </>
               )}
 
@@ -238,8 +244,17 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                 </section>
               )}
 
+              {page === 'details' && (selected ? <PatientDetails p={selected} /> : <p className="text-sm text-muted">Choose an assigned patient above.</p>)}
+
+              {page === 'chat' && (selected
+                ? <ChatPanel me={me} other={{ id: selected.id, name: selected.name, phone: selected.phone, role: 'patient' }} />
+                : <p className="text-sm text-muted">Choose an assigned patient above to message them.</p>)}
+
               {page === 'medicines' && (
-                <PatientPanel selected={selected} meds={patientMeds} appointments={patientAppts} mark={mark} respond={respondToAssignment} />
+                <>
+                  <PatientPanel selected={selected} meds={patientMeds} appointments={patientAppts} mark={mark} respond={respondToAssignment} />
+                  <TodayDoses doses={allDoses.filter((d) => d.patientId === selectedId)} />
+                </>
               )}
 
               {page === 'appointments' && (
@@ -292,6 +307,27 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
 }
 
 
+function TodayDoses({ doses }: { doses: DoseView[] }) {
+  if (!doses.length) return null;
+  const tone = { taken: 'text-ok', missed: 'text-danger', due: 'text-warn-d', snoozed: 'text-warn-d', upcoming: 'text-muted' } as const;
+  return (
+    <section className="bg-surface border border-line rounded-2xl p-6 shadow-xs">
+      <h3 className="font-bold text-ink text-base mb-3">Today&apos;s doses and snoozes</h3>
+      <div className="divide-y divide-line">
+        {doses.map((d) => (
+          <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+            <span className="text-ink"><b>{d.name}</b> · {fmtTime(d.time)}</span>
+            <span className="flex items-center gap-3 text-xs">
+              <span className="text-muted">Snoozed {d.snoozes} time{d.snoozes === 1 ? '' : 's'}</span>
+              <b className={`uppercase tracking-wider ${tone[d.state]}`}>{d.state}</b>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Card({ icon, n, label }: { icon: React.ReactNode; n: number; label: string }) {
   return (
     <div
@@ -312,7 +348,7 @@ function PatientPanel({ selected, meds, appointments, mark, respond }: { selecte
       {selected?.caretakerAssignment?.status === "pending" && selected.caretakerAssignment.caretakerId === auth.currentUser?.uid && (
         <div className="mb-6 bg-warn-bg border border-warn-bd text-warn-d rounded-2xl p-4 text-sm">
           <b>Caretaker assignment request</b>
-          <p className="mt-1">Dr. {selected.caretakerAssignment.doctorName.replace(/^Dr. /, "")} assigned you to care for this patient.</p>
+          <p className="mt-1">{selected.caretakerAssignment.doctorId ? `Dr. ${selected.caretakerAssignment.doctorName.replace(/^Dr. /, "")} assigned you` : `${selected.name} chose you`} to care for this patient.</p>
           <div className="flex gap-3 mt-3">
             <button onClick={() => respond(true)} className="px-4 py-1.5 bg-ok text-white font-semibold rounded-xl text-xs shadow-sm">Accept Assignment</button>
             <button onClick={() => respond(false)} className="px-4 py-1.5 border border-danger-bd text-danger font-semibold rounded-xl text-xs hover:bg-danger-bg">Decline</button>

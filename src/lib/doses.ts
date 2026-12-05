@@ -9,9 +9,10 @@ import { db } from '../firebase';
 import type { DoseLog, Medicine } from './types';
 import { notify } from './fs';
 
-/** Each reminder waits 5 minutes for "done". The patient may snooze up to 3 times (5 more minutes each);
+/** Each reminder waits 5 minutes for "done". The patient may snooze up to 3 times (2 minutes each);
  * after the last window passes the dose counts as missed and the caretaker is told. */
 export const GRACE_MS = 5 * 60_000;
+export const SNOOZE_MS = 2 * 60_000;
 export const MAX_SNOOZES = 3;
 
 export interface Dose {
@@ -80,7 +81,7 @@ export function viewDoses(meds: Medicine[], logs: DoseLog[], date: string, now: 
   return dosesForDay(meds, date).map((d) => {
     const log = byId.get(d.id);
     const snoozes = Math.min(log?.snoozes || 0, MAX_SNOOZES);
-    const remindAt = d.dueAt + snoozes * GRACE_MS;
+    const remindAt = Math.max(d.dueAt, log?.snoozedUntil || 0);
     const deadline = remindAt + GRACE_MS;
     const state: DoseState = log?.status === 'taken' ? 'taken'
       : now < d.dueAt ? 'upcoming' : now < remindAt ? 'snoozed' : now < deadline ? 'due' : 'missed';
@@ -98,11 +99,11 @@ export async function markDoseTaken(d: Dose, byName: string) {
 
 export async function snoozeDose(d: DoseView) {
   if (d.snoozes >= MAX_SNOOZES) return;
-  await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'pending', snoozes: d.snoozes + 1 }, { merge: true });
+  await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'pending', snoozes: d.snoozes + 1, snoozedUntil: Date.now() + SNOOZE_MS }, { merge: true });
 }
 
 /** Tell the caretaker a dose was missed. Safe to call from several browsers: only the first one wins. */
-export async function escalateMissed(d: Dose, patientName: string, caretakerId: string): Promise<boolean> {
+export async function escalateMissed(d: DoseView, patientName: string, caretakerId: string): Promise<boolean> {
   const ref = doc(db, 'doseLogs', d.id);
   const won = await runTransaction(db, async (tx) => {
     const s = await tx.get(ref);
@@ -111,26 +112,10 @@ export async function escalateMissed(d: Dose, patientName: string, caretakerId: 
     return true;
   });
   if (won) {
-    await notify(caretakerId, 'Missed medicine', `${patientName} did not take ${d.name} (${fmtTime(d.time)}) within 5 minutes.`, 'overview');
+    await notify(caretakerId, 'Missed medicine', `${patientName} did not take ${d.name} (${fmtTime(d.time)}). Snoozed ${d.snoozes} time${d.snoozes === 1 ? '' : 's'}.`, 'medicines');
     await notify(d.patientId, 'You missed your medicine', `You did not take ${d.name} (${fmtTime(d.time)}). Your caretaker has been informed. Please take it now.`, 'reminders');
   }
   return won;
-}
-
-/** Short two-tone beep; silent if the browser has not allowed audio yet. */
-export function beep() {
-  try {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AC();
-    [880, 660].forEach((f, i) => {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.22);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.2);
-      o.start(ctx.currentTime + i * 0.22); o.stop(ctx.currentTime + i * 0.22 + 0.2);
-    });
-    setTimeout(() => ctx.close().catch(() => {}), 800);
-  } catch { /* audio unavailable */ }
 }
 
 export function systemNotify(title: string, body: string) {
