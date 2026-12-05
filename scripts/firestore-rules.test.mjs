@@ -56,7 +56,7 @@ const np = as('newuser');
 await t('register as patient', assertSucceeds(setDoc(doc(np, 'users/newuser'), { role: 'patient' })));
 await t('cannot self-register as admin', assertFails(setDoc(doc(as('x1'), 'users/x1'), { role: 'admin' })));
 await t('cannot create for another uid', assertFails(setDoc(doc(as('x2'), 'users/other'), { role: 'patient' })));
-await t('admin email can create admin doc', assertSucceeds(setDoc(doc(as('adm', 'admin.official@mhdhospital.in'), 'users/adm'), { role: 'admin' })));
+await t('admin email can create admin doc', assertSucceeds(setDoc(doc(as('adm', 'unitedmedication@gmail.com'), 'users/adm'), { role: 'admin' })));
 // doctor
 const dd = as('doc1');
 await t('doctor lists patients', assertSucceeds(getDocs(query(collection(dd, 'users'), where('role', '==', 'patient')))));

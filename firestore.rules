@@ -27,7 +27,7 @@ service cloud.firestore {
     function uid() { return request.auth.uid; }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function role() { return me().role; }
-    function isAdmin() { return signedIn() && request.auth.token.email == 'admin.official@mhdhospital.in'; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'unitedmedication@gmail.com'; }
     function isStaff() { return signedIn() && role() in ['doctor', 'hospital', 'admin']; }
     function isCaretaker() { return signedIn() && role() == 'caretaker'; }
     function roleUnchanged() { return request.resource.data.role == resource.data.role; }

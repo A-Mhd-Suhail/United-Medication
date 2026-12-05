@@ -12,7 +12,7 @@ export type PortalType = Role;
 // The government administrator signs in with their own Firebase account (typed by a person).
 // No password or secret for it lives in this code: Firestore rules recognise the admin by this
 // e-mail address, which is an identifier, not a credential.
-const ADMIN_EMAIL = 'admin.official@mhdhospital.in';
+const ADMIN_EMAIL = 'unitedmedication@gmail.com';
 
 /* ---------- Demo accounts (identical to the original app) ---------- */
 const DEMO_PASS = 'demo123';
