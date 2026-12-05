@@ -241,9 +241,9 @@ let langVersion = 0;
 const langListeners = new Set<() => void>();
 
 const TITLES: Record<string, string> = {
-  en: 'United Medication',
-  ta: 'United Medication',
-  te: 'United Medication',
+  en: 'United Medication Inc',
+  ta: 'United Medication Inc',
+  te: 'United Medication Inc',
 };
 const applyTitle = () => { document.title = TITLES[CUR_LANG] || TITLES.en; };
 
