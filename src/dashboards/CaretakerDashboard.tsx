@@ -198,9 +198,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           {hard && <ReachButtons patient={pt} onMessage={() => { setSelectedId(d.patientId); setPage('chat'); }} />}
-                          {d.state === 'missed' && (
-                            <button onClick={() => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>
-                          )}
+                          <button onClick={() => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>
                         </div>
                       </div>
                     );
@@ -217,7 +215,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
                     <Card icon={<Check className="w-5 h-5" />} n={patientMeds.filter((m) => m.takenDates?.[today]).length} label="Taken Today" />
                   </div>
                   <PatientPanel selected={selected} meds={patientMeds} appointments={patientAppts} mark={mark} respond={respondToAssignment} />
-                  <TodayDoses doses={allDoses.filter((d) => d.patientId === selectedId)} />
+                  <TodayDoses doses={allDoses.filter((d) => d.patientId === selectedId)} onMark={(d) => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} />
                 </>
               )}
 
@@ -271,7 +269,7 @@ export default function CaretakerDashboard({ onLogout }: { onLogout: () => void 
               {page === 'medicines' && (
                 <>
                   <PatientPanel selected={selected} meds={patientMeds} appointments={patientAppts} mark={mark} respond={respondToAssignment} />
-                  <TodayDoses doses={allDoses.filter((d) => d.patientId === selectedId)} />
+                  <TodayDoses doses={allDoses.filter((d) => d.patientId === selectedId)} onMark={(d) => markDoseTaken(d, me.name).catch(() => setError('Could not save this care update.'))} />
                 </>
               )}
 
@@ -338,7 +336,7 @@ function ReachButtons({ patient, onMessage, always }: { patient?: MhdUser; onMes
   );
 }
 
-function TodayDoses({ doses }: { doses: DoseView[] }) {
+function TodayDoses({ doses, onMark }: { doses: DoseView[]; onMark: (d: DoseView) => void }) {
   if (!doses.length) return null;
   // The caretaker sees only: Snoozed 1 time, Snoozed 2 times, Missed (or Taken). Never "due" or a time.
   const label = (d: DoseView) => d.state === 'taken' ? 'Taken'
@@ -352,7 +350,10 @@ function TodayDoses({ doses }: { doses: DoseView[] }) {
         {doses.map((d) => (
           <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
             <span className="text-ink"><b>{d.name}</b></span>
-            <b className={`text-xs uppercase tracking-wider ${tone(d)}`}>{label(d)}</b>
+            <span className="flex items-center gap-3">
+              <b className={`text-xs uppercase tracking-wider ${tone(d)}`}>{label(d)}</b>
+              {d.state !== 'taken' && <button onClick={() => onMark(d)} className="rounded-xl border border-ok-bd px-3 py-1.5 text-xs font-bold text-ok hover:bg-ok-bg">Mark as taken</button>}
+            </span>
           </div>
         ))}
       </div>

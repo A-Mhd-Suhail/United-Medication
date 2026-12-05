@@ -4,7 +4,7 @@ import { db } from '../firebase';
 import type { DoseLog, Medicine } from './types';
 import { dayStr, viewDoses, type DoseView } from './doses';
 
-/** Live today's doses (with state) for one or more patients; re-evaluates every 15 seconds. */
+/** Live today's doses (with state) for one or more patients; re-evaluates every 3 seconds. */
 export function useDoses(patientIds: string[]): { doses: DoseView[]; loading: boolean; now: number } {
   const key = patientIds.join(',');
   const [meds, setMeds] = useState<Medicine[]>([]);
@@ -13,7 +13,7 @@ export function useDoses(patientIds: string[]): { doses: DoseView[]; loading: bo
   const [now, setNow] = useState(Date.now());
   const date = dayStr(new Date(now));
 
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15_000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 3_000); return () => clearInterval(t); }, []);
 
   useEffect(() => {
     const ids = key ? key.split(',').slice(0, 30) : [];

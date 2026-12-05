@@ -31,7 +31,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
     const d = doses.find((x) => x.id === id);
     if (!d) return;
     setBusyId(id);
-    try { await snoozeDose(d); toast('Snoozed for 1 minute', 'info'); }
+    try { await snoozeDose(d); toast(d.snoozes === 0 ? 'Snoozed for 1 minute' : 'Snoozed for 10 seconds', 'info'); }
     catch { toast('Could not save. Try again.', 'err'); }
     finally { setBusyId(''); }
   };
@@ -42,7 +42,7 @@ export default function MedicineReminderTab({ patientData }: { patientData: MhdU
 
   return (
     <div className="max-w-[1120px] space-y-6 pb-12">
-      <PageHeader title="Medicine Reminder" sub="Medicines your doctor prescribed, with the time to take each one. Mark each dose as done. You can snooze up to 2 times (1 minute each); after that your caretaker is told." />
+      <PageHeader title="Medicine Reminder" sub="Medicines your doctor prescribed, with the time to take each one. Mark each dose as done. You can snooze up to 2 times (1 minute, then 10 seconds); after that your caretaker is told." />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4"><p className="eyebrow !text-muted">Left today</p><p className="mt-1 font-display text-[30px] font-light text-heading">{left}</p></div>

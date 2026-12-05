@@ -9,10 +9,11 @@ import { db } from '../firebase';
 import type { DoseLog, Medicine } from './types';
 import { notify } from './fs';
 
-/** Each reminder waits 5 minutes for "done". The patient may snooze up to 2 times (1 minute each);
+/** Each reminder waits 5 minutes for "done". The patient may snooze up to 2 times (1 minute, then 10 seconds);
  * after the last window passes the dose counts as missed and the caretaker is told. */
 export const GRACE_MS = 5 * 60_000;
-export const SNOOZE_MS = 60_000;
+/** Length of each snooze: the first is 1 minute, the second only 10 seconds. */
+export const SNOOZE_STEPS_MS = [60_000, 10_000];
 export const MAX_SNOOZES = 2;
 
 export interface Dose {
@@ -99,7 +100,7 @@ export async function markDoseTaken(d: Dose, byName: string) {
 
 export async function snoozeDose(d: DoseView) {
   if (d.snoozes >= MAX_SNOOZES) return;
-  await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'pending', snoozes: d.snoozes + 1, snoozedUntil: Date.now() + SNOOZE_MS }, { merge: true });
+  await setDoc(doc(db, 'doseLogs', d.id), { ...base(d), status: 'pending', snoozes: d.snoozes + 1, snoozedUntil: Date.now() + SNOOZE_STEPS_MS[d.snoozes] }, { merge: true });
 }
 
 /** Tell the caretaker a dose was missed. Safe to call from several browsers: only the first one wins. */
