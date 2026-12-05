@@ -1,6 +1,6 @@
-# MED ALLICENCE
+# MED ALLIANCE
 
-MED ALLICENCE is a React and Firebase healthcare portal connecting patients, caretakers, doctors, hospitals, and government administrators through a shared health identity and connected medical records.
+MED ALLIANCE is a React and Firebase healthcare portal connecting patients, caretakers, doctors, hospitals, and government administrators through a shared health identity and connected medical records.
 
 ## Portals
 
@@ -177,9 +177,9 @@ Configure all `VITE_FIREBASE_*` variables for Preview and Production. `vercel.js
 ## Project identity
 
 **Team:** NightBerrieZ  
-**Project:** MED ALLICENCE  
+**Project:** MED ALLIANCE  
 **Tagline:** One health ID, lifelong safety
 
 ## Disclaimer
 
-MED ALLICENCE is a hackathon/prototype healthcare application. It does not provide medical advice and is not a certified clinical information system. Production use requires comprehensive privacy, security, identity, consent, audit, infrastructure, and regulatory controls.
+MED ALLIANCE is a hackathon/prototype healthcare application. It does not provide medical advice and is not a certified clinical information system. Production use requires comprehensive privacy, security, identity, consent, audit, infrastructure, and regulatory controls.

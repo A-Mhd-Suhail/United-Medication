@@ -58,7 +58,7 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
   const groups: [Exclude<Menu, null>, string, [string, () => void][]][] = [
     ['platform', 'Platform', PORTALS.map((p) => [p.role === 'admin' ? 'Government Administration' : `${p.title} Portal`, () => portal(p.role)])],
     ['solutions', 'Solutions', SOLUTIONS.map((x) => [x.title, () => jump(x.id)])],
-    ['about', 'About', [['About MED ALLICENCE', () => info('about')], ['Contact', () => jump('contact')]]],
+    ['about', 'About', [['About MED ALLIANCE', () => info('about')], ['Contact', () => jump('contact')]]],
   ];
 
   /** One dropdown: a trigger button plus a panel, wired for hover, click, focus-out and Escape. */
@@ -75,7 +75,7 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
   return (
     <header ref={wrap} className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${solid || drawer ? 'border-line bg-white/90 backdrop-blur-xl' : 'border-transparent bg-transparent'}`}>
       <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8" aria-label="Main">
-        <a href="#top" onClick={(e) => { e.preventDefault(); jump('top'); }} aria-label="MED ALLICENCE home" className="shrink-0"><Wordmark tone="light" /></a>
+        <a href="#top" onClick={(e) => { e.preventDefault(); jump('top'); }} aria-label="MED ALLIANCE home" className="shrink-0"><Wordmark tone="light" /></a>
 
         <ul className="hidden items-center lg:flex">
           <li><a href="#top" onClick={(e) => { e.preventDefault(); jump('top'); }} className={trigger}>Home</a></li>
@@ -98,7 +98,7 @@ export default function MegaMenu({ onLogin, onInfo }: Props) {
             ))}
           </Drop>
           <Drop id="about" label="About" width="w-[260px]">
-            <button onClick={() => info('about')} className={row}><Info className="h-4 w-4 text-champagne" strokeWidth={1.5} aria-hidden /><span className="text-[13.5px] font-semibold text-white">About MED ALLICENCE</span></button>
+            <button onClick={() => info('about')} className={row}><Info className="h-4 w-4 text-champagne" strokeWidth={1.5} aria-hidden /><span className="text-[13.5px] font-semibold text-white">About MED ALLIANCE</span></button>
             <button onClick={() => jump('contact')} className={row}><Mail className="h-4 w-4 text-champagne" strokeWidth={1.5} aria-hidden /><span className="text-[13.5px] font-semibold text-white">Contact</span></button>
           </Drop>
         </ul>

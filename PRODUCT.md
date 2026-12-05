@@ -7,7 +7,7 @@ product (the portals are Operate surfaces; the public landing page is Persuade)
 Patients, caretakers, doctors, hospitals and government administrators. Doctors and hospital staff work in dense, time-pressured sessions on desktop; patients and caretakers are frequently on phones.
 
 ## Product purpose
-MED ALLICENCE connects five roles through one shared health identity and connected records.
+MED ALLIANCE connects five roles through one shared health identity and connected records.
 Tagline: One health ID, lifelong safety
 It is a prototype, not a certified clinical system. Demo accounts hold sample data only.
 
