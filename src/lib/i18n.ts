@@ -241,9 +241,9 @@ let langVersion = 0;
 const langListeners = new Set<() => void>();
 
 const TITLES: Record<string, string> = {
-  en: 'United Medication — Internationally Digitalised HealthCare Network',
-  ta: 'யுனைடெட் மெடிகேஷன் — சர்வதேச டிஜிட்டல் சுகாதார வலையமைப்பு',
-  te: 'యునైటెడ్ మెడికేషన్ — అంతర్జాతీయ డిజిటల్ ఆరోగ్య నెట్‌వర్క్',
+  en: 'MED ALLICENCE — Internationally Digitalised HealthCare Network',
+  ta: 'MED ALLICENCE — சர்வதேச டிஜிட்டல் சுகாதார வலையமைப்பு',
+  te: 'MED ALLICENCE — అంతర్జాతీయ డిజిటల్ ఆరోగ్య నెట్‌వర్క్',
 };
 const applyTitle = () => { document.title = TITLES[CUR_LANG] || TITLES.en; };
 

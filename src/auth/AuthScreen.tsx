@@ -33,7 +33,7 @@ export default function AuthScreen({ s, onBack }: { s: Session; onBack: () => vo
         <button onClick={onBack} aria-label="Back to home" className="relative w-fit text-left"><Wordmark tone="dark" /></button>
         <div className="relative max-w-md">
           <span className="mb-7 flex h-12 w-12 items-center justify-center rounded-lg border border-gold/40 text-champagne"><Icon className="h-6 w-6" strokeWidth={1.3} aria-hidden /></span>
-          <p className="eyebrow">United Medication</p>
+          <p className="eyebrow">MED ALLICENCE</p>
           <h1 className="font-display mt-4 text-[48px] font-light leading-[1.04] text-white">{c.title}</h1>
           <div className="gold-rule mt-7 w-24" aria-hidden />
           <p className="mt-6 text-[15.5px] leading-relaxed text-white/65">{c.desc}</p>

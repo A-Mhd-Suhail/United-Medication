@@ -1,7 +1,7 @@
-/** United Medication mark: a gold hexagon with a solid core, on black. */
+/** MED ALLICENCE mark: a gold hexagon with a solid core, on black. */
 export function Logo({ className = 'h-9 w-9', plain = false }: { className?: string; plain?: boolean }) {
   return (
-    <svg className={className} viewBox="0 0 32 32" role="img" aria-label="United Medication" xmlns="http://www.w3.org/2000/svg">
+    <svg className={className} viewBox="0 0 32 32" role="img" aria-label="MED ALLICENCE" xmlns="http://www.w3.org/2000/svg">
       {!plain && <rect width="32" height="32" rx="8" fill="#0a0a0a" stroke="#c6a15b" strokeOpacity="0.45" />}
       <path fill="#c6a15b" d="M16 5L26 10.5V21.5L16 27L6 21.5V10.5L16 5ZM16 8.3L8.9 12.2V19.8L16 23.7L23.1 19.8V12.2L16 8.3Z" />
       <rect x="13" y="13" width="6" height="6" fill="#e1c58a" />
@@ -16,7 +16,7 @@ const NETWORK: Record<string, string> = {
   ta: 'சர்வதேச டிஜிட்டல் சுகாதார வலையமைப்பு',
   te: 'అంతర్జాతీయ డిజిటల్ ఆరోగ్య నెట్‌వర్క్',
 };
-const BRAND: Record<string, string> = { en: 'United Medication', ta: 'யுனைடெட் மெடிகேஷன்', te: 'యునైటెడ్ మెడికేషన్' };
+const BRAND: Record<string, string> = { en: 'MED ALLICENCE', ta: 'MED ALLICENCE', te: 'MED ALLICENCE' };
 
 /**
  * Logo and name. Without `sub` the network line sits on ONE line beneath the logo, flush with the logo's

@@ -1,5 +1,5 @@
 /**
- * WebAuthn (fingerprint) backend for United Medication Inc.
+ * WebAuthn (fingerprint) backend for MED ALLICENCE Inc.
  * Deploy:  firebase deploy --only functions   (requires the Blaze plan)
  *
  * Four callable functions:
@@ -20,7 +20,7 @@ const {
 admin.initializeApp();
 const db = admin.firestore();
 
-const rpName = 'United Medication Inc';
+const rpName = 'MED ALLICENCE Inc';
 const PROD_RP_ID = 'united-medi.vercel.app';
 const PROD_ORIGIN = 'https://united-medi.vercel.app';
 
@@ -49,7 +49,7 @@ exports.webauthnRegisterOptions = onCall(async (req) => {
     rpID,
     userID: new TextEncoder().encode(uid),
     userName: userData.email || uid,
-    userDisplayName: userData.name || userData.adminName || 'United Medication user',
+    userDisplayName: userData.name || userData.adminName || 'MED ALLICENCE user',
     attestationType: 'none',
     excludeCredentials: existing.docs.map((d) => ({ id: d.get('credentialId') })),
   });
